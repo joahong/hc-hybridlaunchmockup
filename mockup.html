@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1440">
+<title>HC × JK Full Launch — UI 통일 + HC 임베드 전략 목업</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; color: #1A1A1A; background: #F3F4F6; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+
+/* ========== Demo chrome (top bar to switch views) ========== */
+.demo-chrome { position: sticky; top: 0; z-index: 100; background: #fff; border-bottom: 1px solid #E5E7EB; padding: 12px 24px; display: flex; align-items: center; gap: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+.demo-chrome h1 { font-size: 14px; font-weight: 600; color: #1A1A1A; margin-right: 8px; white-space: nowrap; }
+.demo-chrome .subtitle { font-size: 12px; color: #6B7280; }
+.demo-chrome nav { display: flex; gap: 4px; margin-left: auto; }
+.demo-chrome button { padding: 6px 12px; font-size: 13px; background: #F3F4F6; color: #4B5563; border: 1px solid transparent; border-radius: 6px; cursor: pointer; font-weight: 500; transition: all 0.15s; }
+.demo-chrome button:hover { background: #E5E7EB; }
+.demo-chrome button.active { background: #1A1A1A; color: #fff; }
+
+/* ========== Browser frame (mock URL bar) ========== */
+.browser { background: #fff; margin: 16px; border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); overflow: hidden; }
+.browser-bar { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: #F9FAFB; border-bottom: 1px solid #E5E7EB; }
+.browser-dots { display: flex; gap: 6px; }
+.browser-dots span { width: 12px; height: 12px; border-radius: 50%; }
+.browser-dots span:nth-child(1) { background: #FF5F57; }
+.browser-dots span:nth-child(2) { background: #FEBC2E; }
+.browser-dots span:nth-child(3) { background: #28C840; }
+.browser-url { flex: 1; padding: 6px 12px; background: #fff; border: 1px solid #E5E7EB; border-radius: 6px; font-family: 'SF Mono', Menlo, monospace; font-size: 12px; color: #4B5563; }
+.browser-url .scheme { color: #10B981; }
+.browser-url .embedded { background: #FEF3C7; color: #B45309; padding: 1px 4px; border-radius: 3px; margin-left: 6px; font-size: 11px; }
+.browser-content { min-height: 720px; }
+
+/* ========== Views ========== */
+.view { display: none; }
+.view.active { display: block; }
+
+/* ========== Section: Overview ========== */
+.overview { padding: 32px 40px; max-width: 1400px; margin: 0 auto; }
+.overview h2 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+.overview .lede { font-size: 16px; color: #4B5563; margin-bottom: 32px; line-height: 1.75; }
+.overview .lede strong { color: #1A1A1A; }
+.problem-box { background: #FEF2F2; border: 1px solid #FECACA; border-radius: 12px; padding: 20px 24px; margin-bottom: 24px; }
+.problem-box h3 { color: #991B1B; font-size: 16px; margin-bottom: 8px; }
+.problem-box p { color: #7F1D1D; font-size: 14px; line-height: 1.7; }
+.idea-box { background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 12px; padding: 20px 24px; margin-bottom: 32px; }
+.idea-box h3 { color: #065F46; font-size: 16px; margin-bottom: 8px; }
+.idea-box p { color: #064E3B; font-size: 14px; line-height: 1.7; }
+.principles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
+.principle-card { background: #fff; border: 1px solid #E5E7EB; border-radius: 12px; padding: 20px; }
+.principle-card .num { width: 28px; height: 28px; background: #1A1A1A; color: #fff; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; margin-bottom: 12px; font-size: 13px; }
+.principle-card h4 { font-size: 15px; margin-bottom: 8px; }
+.principle-card p { font-size: 13px; color: #6B7280; line-height: 1.6; }
+
+/* ========== Section: Before (Legacy JK) ========== */
+.legacy-jk-frame { background: #F8FAFB; }
+.legacy-header { background: linear-gradient(180deg, #232938 0%, #2C3447 100%); color: #C7CFD9; padding: 8px 24px; font-size: 12px; display: flex; gap: 16px; }
+.legacy-header span { cursor: pointer; }
+.legacy-header .right { margin-left: auto; display: flex; gap: 16px; }
+.legacy-nav { background: #fff; border-bottom: 1px solid #E5E7EB; padding: 16px 24px; display: flex; align-items: center; gap: 0; }
+.legacy-nav .logo { font-weight: 800; font-size: 18px; color: #1F4FD3; margin-right: 32px; letter-spacing: -0.5px; }
+.legacy-nav .nav-item { padding: 10px 16px; font-size: 14px; color: #4B5563; cursor: pointer; position: relative; }
+.legacy-nav .nav-item:hover { color: #1F4FD3; }
+.legacy-nav .nav-item.active { color: #1F4FD3; font-weight: 600; }
+.legacy-nav .nav-item.active::after { content: ''; position: absolute; bottom: -16px; left: 16px; right: 16px; height: 2px; background: #1F4FD3; }
+.legacy-banner { background: linear-gradient(90deg, #2855E8 0%, #6D6DF0 100%); color: #fff; padding: 12px 24px; font-size: 13px; text-align: center; }
+.legacy-body { padding: 24px; display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+.legacy-card { background: #fff; border: 1px solid #E5E7EB; border-radius: 8px; padding: 20px; }
+.legacy-counts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+.legacy-count-cell { background: #fff; border: 1px solid #E5E7EB; border-radius: 8px; padding: 16px; text-align: center; }
+.legacy-count-cell .label { font-size: 12px; color: #6B7280; margin-bottom: 4px; }
+.legacy-count-cell .num { font-size: 22px; font-weight: 700; color: #1F4FD3; }
+.legacy-onepick { background: linear-gradient(135deg, #ECFDF5 0%, #F0FDF4 100%); border: 1px solid #A7F3D0; padding: 24px; border-radius: 8px; text-align: center; }
+.legacy-onepick h3 { font-size: 18px; margin-bottom: 8px; }
+.legacy-onepick .badge { display: inline-block; padding: 4px 8px; background: #10B981; color: #fff; font-size: 11px; border-radius: 4px; margin-bottom: 12px; }
+.legacy-recommend { background: #fff; border: 1px solid #E5E7EB; border-radius: 8px; padding: 16px; }
+.legacy-recommend h4 { font-size: 14px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #E5E7EB; }
+.recommend-row { padding: 8px 0; font-size: 13px; color: #6B7280; border-bottom: 1px dashed #F3F4F6; }
+.legacy-footer { background: #1F2937; color: #9CA3AF; padding: 24px; font-size: 12px; text-align: center; margin-top: 24px; }
+
+/* ========== HC look (sidebar + main) — JK 9 메뉴 보존 ========== */
+.hc-app { display: flex; min-height: 760px; background: #FAFAFA; }
+.hc-sidebar { width: 200px; background: #0F0F0F; color: #fff; padding: 12px 8px; display: flex; flex-direction: column; gap: 2px; flex-shrink: 0; }
+.hc-sidebar .logo-row { display: flex; align-items: center; gap: 10px; padding: 8px; margin-bottom: 12px; }
+.hc-sidebar .logo { width: 36px; height: 36px; background: linear-gradient(135deg, #FFB05A, #F47B30); border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.hc-sidebar .ws-label { font-size: 13px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hc-sidebar .ws-label::after { content: ' ▾'; color: #6B7280; font-size: 11px; }
+.hc-sidebar .nav-item { padding: 9px 12px; display: flex; align-items: center; gap: 10px; color: #9CA3AF; cursor: pointer; border-radius: 8px; transition: all 0.15s; font-size: 13px; font-weight: 500; }
+.hc-sidebar .nav-item:hover { color: #fff; background: rgba(255,255,255,0.04); }
+.hc-sidebar .nav-item.active { color: #fff; background: rgba(255,255,255,0.08); }
+.hc-sidebar .nav-item .icon { font-size: 14px; line-height: 1; width: 18px; text-align: center; }
+.hc-sidebar .nav-item.embedded::after { content: 'HC'; font-size: 9px; padding: 2px 5px; background: #7C3AED; color: #fff; border-radius: 3px; margin-left: auto; font-weight: 700; letter-spacing: 0.05em; }
+.hc-sidebar .settings { margin-top: auto; padding: 8px 12px; color: #6B7280; font-size: 18px; cursor: pointer; }
+
+.hc-topbar { background: #0F0F0F; color: #fff; padding: 10px 24px; display: flex; align-items: center; gap: 12px; }
+.hc-topbar .ws-icon { width: 28px; height: 28px; background: #FB923C; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+.hc-topbar .ws-name { font-weight: 600; font-size: 14px; }
+.hc-topbar .ws-name::after { content: ' ▾'; color: #6B7280; }
+.hc-topbar .user-avatar { margin-left: auto; width: 32px; height: 32px; border-radius: 50%; background: #6B7280; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; }
+
+.hc-main { flex: 1; display: flex; flex-direction: column; }
+.hc-content { flex: 1; padding: 28px 32px; }
+.hc-banner-purple { background: linear-gradient(90deg, #E0E0FF 0%, #F1E5FF 100%); border-radius: 14px; padding: 14px 24px; display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+.hc-banner-purple .ta-logo { font-weight: 700; }
+.hc-banner-purple .ta-cta { margin-left: auto; background: #fff; border: 1px solid #E5E7EB; border-radius: 999px; padding: 8px 16px; font-size: 13px; }
+.hc-greeting { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
+.hc-greeting h1 { font-size: 22px; font-weight: 700; }
+.hc-greeting .badge { display: inline-block; background: #FEF3C7; color: #92400E; font-size: 11px; padding: 3px 8px; border-radius: 4px; margin-left: 8px; vertical-align: middle; font-weight: 600; }
+.hc-greeting .stats { display: flex; gap: 20px; padding: 14px 20px; border: 1px solid #E5E7EB; border-radius: 12px; background: #fff; font-size: 13px; color: #4B5563; }
+.hc-greeting .stats span { font-weight: 700; color: #1A1A1A; margin-left: 6px; padding: 2px 8px; background: #F3F4F6; border-radius: 4px; }
+.hc-section { margin-bottom: 24px; }
+.hc-section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.hc-section-header h2 { font-size: 16px; font-weight: 700; }
+.hc-button-primary { background: #1A1A1A; color: #fff; border: none; border-radius: 8px; padding: 9px 14px; font-size: 13px; font-weight: 500; cursor: pointer; }
+.hc-button-primary::before { content: '+ '; }
+.hc-grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 16px; }
+.hc-card { background: #fff; border: 1px solid #E5E7EB; border-radius: 12px; padding: 22px; }
+.hc-card h3 { font-size: 14px; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+.hc-card .count-pill { background: #2563EB; color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 700; }
+.hc-tabs { display: inline-flex; padding: 3px; background: #F3F4F6; border-radius: 8px; gap: 2px; }
+.hc-tabs button { padding: 5px 12px; font-size: 12px; background: transparent; border: none; color: #6B7280; cursor: pointer; border-radius: 6px; font-weight: 500; }
+.hc-tabs button.active { background: #fff; color: #1A1A1A; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+.hc-empty { padding: 60px 20px; text-align: center; color: #9CA3AF; }
+.hc-empty .icon { font-size: 36px; margin-bottom: 12px; opacity: 0.4; }
+.hc-empty p { font-size: 13px; line-height: 1.6; }
+.hc-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 12px; }
+.hc-cal .day-label { font-size: 11px; color: #9CA3AF; text-align: center; padding: 6px 0; }
+.hc-cal .day { padding: 8px 0; text-align: center; font-size: 13px; border-radius: 6px; cursor: pointer; }
+.hc-cal .day.active { background: #DBEAFE; color: #2563EB; font-weight: 600; }
+.hc-cal .day.weekend { color: #DC2626; }
+.hc-cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.hc-cal-header .month { font-size: 13px; font-weight: 600; }
+.hc-cal-header .nav { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #6B7280; }
+
+/* ========== Embed mode (showing iframe) ========== */
+.embed-shell { display: flex; min-height: 760px; background: #FAFAFA; position: relative; }
+.embed-shell.with-iframe-overlay::after {
+  content: 'iframe 영역 (embedded from hiringcenter.jobkorea.co.kr)';
+  position: absolute;
+  top: 24px; right: 24px; left: 224px;
+  border: 2px dashed #F59E0B;
+  bottom: 24px;
+  border-radius: 12px;
+  pointer-events: none;
+  color: #B45309;
+  font-size: 11px;
+  text-align: right;
+  padding: 4px 10px;
+  background: rgba(254, 243, 199, 0.04);
+  font-weight: 600;
+}
+.embed-content {
+  position: absolute;
+  top: 24px; right: 24px; left: 224px; bottom: 24px;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+  border: 1px solid #E5E7EB;
+}
+
+/* HC 공고 작성 form mock */
+.hc-form-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; border-bottom: 1px solid #E5E7EB; }
+.hc-form-header h2 { font-size: 16px; font-weight: 700; }
+.hc-form-header h2::before { content: '×  '; color: #9CA3AF; font-weight: 400; margin-right: 6px; }
+.hc-form-header .actions { display: flex; gap: 8px; }
+.hc-form-header .actions button { padding: 8px 16px; font-size: 13px; border-radius: 6px; cursor: pointer; font-weight: 500; }
+.hc-form-header .actions .save { background: #fff; border: 1px solid #D1D5DB; color: #4B5563; }
+.hc-form-header .actions .submit { background: #0F0F0F; border: none; color: #fff; }
+.hc-form-body { display: grid; grid-template-columns: 1fr 240px; gap: 24px; padding: 24px; }
+.hc-form-section { background: #fff; border: 1px solid #E5E7EB; border-radius: 12px; padding: 22px; margin-bottom: 16px; }
+.hc-form-section h3 { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+.hc-form-label { font-size: 13px; font-weight: 500; margin: 16px 0 8px; }
+.hc-form-input { width: 100%; padding: 10px 14px; border: 1px solid #E5E7EB; border-radius: 8px; font-size: 13px; }
+.hc-form-checks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 8px; }
+.hc-form-checks label { padding: 10px 14px; border: 1px solid #E5E7EB; border-radius: 8px; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+.hc-form-checks label:hover { border-color: #1A1A1A; }
+.hc-form-checks input { margin: 0; }
+.hc-form-side { background: #fff; border: 1px solid #E5E7EB; border-radius: 12px; padding: 18px; height: fit-content; position: sticky; top: 16px; }
+.hc-form-side .progress-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px; }
+.hc-form-side .progress-row .pct { color: #2563EB; font-weight: 700; }
+.hc-form-side .bar { height: 4px; background: #F3F4F6; border-radius: 999px; overflow: hidden; margin-bottom: 18px; }
+.hc-form-side .bar div { width: 55%; height: 100%; background: #2563EB; }
+.hc-form-side .section-list { font-size: 13px; }
+.hc-form-side .section-list .group-label { font-weight: 600; padding: 8px 0; display: flex; justify-content: space-between; align-items: center; color: #374151; }
+.hc-form-side .section-list .group-label .status { color: #DC2626; font-size: 11px; font-weight: 700; }
+.hc-form-side .section-list .item { padding: 8px 12px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; color: #6B7280; }
+.hc-form-side .section-list .item.active { background: #F3F4F6; color: #1A1A1A; font-weight: 500; }
+.hc-form-side .section-list .item .check { color: #DC2626; font-weight: 700; }
+.hc-form-side .section-list .item .check.done { color: #10B981; }
+.hc-form-side .jk-group { margin-top: 12px; padding-top: 12px; border-top: 1px solid #E5E7EB; }
+.hc-form-side .jk-group .group-label::before { content: '🟦 '; }
+
+/* ========== Section: Mechanism ========== */
+.mechanism { padding: 32px 40px; max-width: 1400px; margin: 0 auto; }
+.mechanism h2 { font-size: 24px; margin-bottom: 24px; }
+.flow-diagram { background: #fff; border: 1px solid #E5E7EB; border-radius: 16px; padding: 32px; margin-bottom: 24px; }
+.flow-diagram h3 { font-size: 16px; margin-bottom: 20px; }
+.flow-row { display: flex; align-items: center; gap: 12px; margin: 16px 0; padding: 14px 18px; background: #F9FAFB; border-radius: 10px; font-size: 14px; }
+.flow-row .num { width: 24px; height: 24px; background: #1A1A1A; color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+.flow-row code { font-family: 'SF Mono', monospace; background: #fff; padding: 2px 6px; border-radius: 4px; font-size: 12px; border: 1px solid #E5E7EB; }
+.flow-row .arrow { color: #9CA3AF; }
+.menu-handling { background: #fff; border: 1px solid #E5E7EB; border-radius: 16px; padding: 24px; }
+.menu-handling table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.menu-handling th, .menu-handling td { padding: 12px 14px; text-align: left; border-bottom: 1px solid #F3F4F6; }
+.menu-handling th { font-weight: 600; color: #6B7280; background: #F9FAFB; }
+.menu-handling .strategy { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+.menu-handling .strategy.skin { background: #DBEAFE; color: #1E40AF; }
+.menu-handling .strategy.embed { background: #FEF3C7; color: #92400E; }
+.menu-handling .strategy.redirect { background: #DCFCE7; color: #166534; }
+.menu-handling .strategy.keep { background: #F3F4F6; color: #4B5563; }
+.menu-handling .strategy.drop { background: #FEE2E2; color: #991B1B; }
+
+/* ========== Real screenshot side-by-side ========== */
+.real-shot { padding: 24px 16px; }
+.real-shot .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
+.real-shot .col { background: #fff; border: 1px solid #E5E7EB; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; }
+.real-shot .col h3 { font-size: 14px; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+.real-shot .col h3 .pill { font-size: 10px; padding: 2px 8px; border-radius: 999px; font-weight: 700; letter-spacing: 0.05em; }
+.real-shot .col h3 .pill.live { background: #DCFCE7; color: #166534; }
+.real-shot .col h3 .pill.cbt { background: #FEF3C7; color: #92400E; }
+.real-shot .col .meta { font-size: 11px; color: #6B7280; margin-bottom: 12px; font-family: 'SF Mono', monospace; min-height: 16px; }
+.real-shot .col .shot-frame { background: #F9FAFB; border: 1px solid #E5E7EB; border-radius: 8px; overflow: hidden; aspect-ratio: 16 / 10; display: flex; align-items: flex-start; justify-content: center; }
+.real-shot .col .shot-frame img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+.real-shot .col .annotations { font-size: 12px; color: #4B5563; margin-top: 12px; line-height: 1.65; padding-left: 0; list-style: none; }
+.real-shot .col .annotations li { padding: 4px 0 4px 14px; position: relative; }
+.real-shot .col .annotations li::before { content: '·'; position: absolute; left: 0; color: #9CA3AF; font-weight: 700; }
+.real-shot .lede { padding: 16px 8px; font-size: 14px; color: #4B5563; line-height: 1.7; max-width: 1100px; margin: 0 auto; }
+.real-shot .lede strong { color: #1A1A1A; }
+
+/* ========== Composited embed (real HC inside JK frame) ========== */
+.composite { padding: 16px; }
+.composite-frame { background: #FAFAFA; border: 1px solid #E5E7EB; border-radius: 12px; overflow: hidden; position: relative; }
+.composite-jk-header { background: #1F2837; color: #C7CFD9; padding: 8px 24px; font-size: 11px; display: flex; gap: 16px; }
+.composite-jk-nav { background: #fff; padding: 14px 24px; display: flex; align-items: center; gap: 24px; border-bottom: 1px solid #E5E7EB; }
+.composite-jk-nav .logo { font-weight: 800; color: #1F4FD3; font-size: 17px; letter-spacing: -0.5px; }
+.composite-jk-nav .menu { display: flex; gap: 24px; font-size: 13px; color: #4B5563; }
+.composite-jk-nav .menu .item { padding: 4px 0; }
+.composite-jk-nav .menu .item.active { color: #1F4FD3; font-weight: 700; border-bottom: 2px solid #1F4FD3; padding-bottom: 6px; }
+.composite-body { display: flex; min-height: 720px; }
+.composite-jk-sidebar-fake { width: 240px; background: #f9fafb; padding: 20px; border-right: 1px solid #E5E7EB; }
+.composite-jk-sidebar-fake .ws-header { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+.composite-jk-sidebar-fake .ws-header .ico { width: 32px; height: 32px; background: linear-gradient(135deg,#FFB05A,#F47B30); border-radius: 8px; }
+.composite-jk-sidebar-fake .ws-header .name { font-size: 13px; font-weight: 600; }
+.composite-jk-sidebar-fake .nav-item { padding: 9px 12px; font-size: 13px; color: #4B5563; border-radius: 6px; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.composite-jk-sidebar-fake .nav-item:hover { background: #f3f4f6; }
+.composite-jk-sidebar-fake .nav-item.active { background: #1F4FD3; color: #fff; font-weight: 600; }
+.composite-jk-sidebar-fake .nav-item .ico { font-size: 14px; }
+.composite-iframe-area { flex: 1; padding: 20px; position: relative; }
+.composite-iframe-frame { border: 2px dashed #F59E0B; border-radius: 10px; overflow: hidden; position: relative; background: #fff; }
+.composite-iframe-frame .iframe-label { position: absolute; top: -1px; right: -1px; background: #F59E0B; color: #fff; padding: 3px 10px; font-size: 11px; font-weight: 700; border-radius: 0 8px 0 8px; z-index: 2; }
+.composite-iframe-frame img { width: 100%; height: auto; display: block; }
+.composite-caption { margin-top: 16px; font-size: 13px; color: #4B5563; line-height: 1.7; padding: 14px 18px; background: #FFFBEB; border-left: 4px solid #F59E0B; border-radius: 6px; }
+
+/* ========== Menu thumbnails ========== */
+.menu-handling td .thumb { width: 60px; height: 36px; border-radius: 4px; object-fit: cover; object-position: top left; border: 1px solid #E5E7EB; vertical-align: middle; margin-right: 8px; }
+
+/* ========== JK frame + HC tokens (정확한 전략 시각화) ========== */
+/* 핵심: JK의 레이아웃 구조(다크 헤더 + 가로 톱 네비)는 그대로,
+   색·폰트·라운드·카드·버튼만 HC 디자인 토큰으로 교체 */
+.jk-skin { background: #FAFAFA; font-family: 'Pretendard', sans-serif; }
+.jk-skin-topbar { background: #0F0F0F; color: #C7CFD9; padding: 8px 24px; font-size: 11px; display: flex; gap: 16px; }
+.jk-skin-topbar .right { margin-left: auto; display: flex; gap: 16px; }
+.jk-skin-nav { background: #fff; border-bottom: 1px solid #E5E7EB; padding: 14px 24px; display: flex; align-items: center; gap: 2px; flex-wrap: nowrap; overflow-x: auto; }
+.jk-skin-nav .logo { font-weight: 800; font-size: 17px; color: #1A1A1A; letter-spacing: -0.5px; margin-right: 16px; padding: 4px 10px; background: #FAFAFA; border-radius: 6px; flex-shrink: 0; white-space: nowrap; }
+.jk-skin-nav .nav-item { padding: 10px 12px; font-size: 13px; color: #4B5563; cursor: pointer; position: relative; font-weight: 500; border-radius: 6px; transition: all 0.15s; display: flex; align-items: center; gap: 6px; white-space: nowrap; flex-shrink: 0; }
+.jk-skin-nav .nav-item:hover { background: #F3F4F6; color: #1A1A1A; }
+.jk-skin-nav .nav-item.active { color: #1A1A1A; font-weight: 700; background: #F3F4F6; }
+.jk-skin-nav .nav-item.active::after { content: ''; position: absolute; bottom: -14px; left: 14px; right: 14px; height: 2px; background: #1A1A1A; }
+.jk-skin-nav .nav-item .hc-mark { font-size: 9px; padding: 2px 5px; background: #7C3AED; color: #fff; border-radius: 3px; font-weight: 700; letter-spacing: 0.05em; }
+.jk-skin-nav .right { margin-left: auto; display: flex; gap: 4px; }
+.jk-skin-nav .right .nav-item.sale::after { display: none; }
+.jk-skin-nav .right .nav-item.sale .badge { background: #FB923C; color: #fff; font-size: 9px; padding: 1px 5px; border-radius: 3px; font-weight: 700; }
+.jk-skin-banner { background: linear-gradient(90deg, #E0E0FF 0%, #F1E5FF 100%); color: #4F46E5; padding: 14px 24px; font-size: 13px; text-align: center; border-bottom: 1px solid #E5E7EB; font-weight: 600; }
+.jk-skin-body { padding: 24px; }
+.jk-skin-card { background: #fff; border: 1px solid #E5E7EB; border-radius: 12px; padding: 22px; }
+.jk-skin-counts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+.jk-skin-count-cell { background: #fff; border: 1px solid #E5E7EB; border-radius: 12px; padding: 18px 20px; }
+.jk-skin-count-cell .label { font-size: 12px; color: #6B7280; margin-bottom: 6px; font-weight: 500; }
+.jk-skin-count-cell .num { font-size: 22px; font-weight: 700; color: #1A1A1A; }
+.jk-skin-count-cell .num.muted { color: #9CA3AF; font-size: 14px; font-weight: 500; }
+.jk-skin-search-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.jk-skin-search-row .field { background: #fff; }
+.jk-skin-search-row .field .label { font-size: 12px; color: #6B7280; margin-bottom: 6px; }
+.jk-skin-search-row .field .value { padding: 10px 14px; border: 1px solid #E5E7EB; border-radius: 8px; font-size: 13px; color: #4B5563; background: #fff; }
+.jk-skin-search-row .field .value::after { content: ' ▾'; color: #9CA3AF; }
+.jk-skin-search-bar { display: flex; gap: 8px; margin-top: 16px; }
+.jk-skin-search-input { flex: 1; padding: 11px 14px; border: 1px solid #E5E7EB; border-radius: 8px; font-size: 13px; color: #9CA3AF; }
+.jk-skin-btn-primary { background: #1A1A1A; color: #fff; border: none; border-radius: 8px; padding: 10px 24px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.jk-skin-tabs { display: inline-flex; padding: 3px; background: #F3F4F6; border-radius: 8px; gap: 2px; }
+.jk-skin-tabs button { padding: 6px 14px; font-size: 12px; background: transparent; border: none; color: #6B7280; cursor: pointer; border-radius: 6px; font-weight: 500; }
+.jk-skin-tabs button.active { background: #fff; color: #1A1A1A; box-shadow: 0 1px 2px rgba(0,0,0,0.05); font-weight: 700; }
+
+/* JK skin embed iframe area */
+.jk-skin-embed-area { padding: 20px; background: #FAFAFA; }
+.jk-skin-iframe-frame { border: 2px dashed #F59E0B; border-radius: 10px; overflow: hidden; position: relative; background: #fff; }
+.jk-skin-iframe-frame .iframe-label { position: absolute; top: -1px; right: -1px; background: #F59E0B; color: #fff; padding: 3px 10px; font-size: 11px; font-weight: 700; border-radius: 0 8px 0 8px; z-index: 2; }
+.jk-skin-iframe-frame img { width: 100%; height: auto; display: block; }
+
+/* ========== Section: Approaches ========== */
+.approaches { padding: 32px 40px; max-width: 1400px; margin: 0 auto; }
+.approaches h2 { font-size: 24px; margin-bottom: 8px; }
+.approaches .lede { color: #6B7280; margin-bottom: 28px; }
+.approach-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.approach-card { background: #fff; border: 1px solid #E5E7EB; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; }
+.approach-card.recommended { border-color: #1A1A1A; box-shadow: 0 0 0 2px #1A1A1A; position: relative; }
+.approach-card.recommended::before { content: '추천'; position: absolute; top: -10px; right: 16px; background: #1A1A1A; color: #fff; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+.approach-card .label { font-size: 12px; color: #6B7280; font-weight: 600; margin-bottom: 4px; }
+.approach-card h3 { font-size: 18px; margin-bottom: 8px; }
+.approach-card .summary { font-size: 13px; color: #4B5563; margin-bottom: 16px; line-height: 1.6; }
+.approach-card h4 { font-size: 12px; font-weight: 600; color: #6B7280; text-transform: uppercase; letter-spacing: 0.05em; margin: 16px 0 8px; }
+.approach-card ul { list-style: none; }
+.approach-card li { padding: 4px 0 4px 18px; position: relative; font-size: 13px; line-height: 1.6; color: #374151; }
+.approach-card li.pro::before { content: '✓'; position: absolute; left: 0; color: #10B981; font-weight: 700; }
+.approach-card li.con::before { content: '×'; position: absolute; left: 0; color: #DC2626; font-weight: 700; }
+.approach-card .effort { margin-top: auto; padding-top: 16px; border-top: 1px solid #F3F4F6; font-size: 12px; color: #6B7280; }
+.approach-card .effort strong { color: #1A1A1A; }
+
+/* ========== Phasing ========== */
+.phasing { padding: 32px 40px; max-width: 1200px; margin: 0 auto; }
+.phasing h2 { font-size: 24px; margin-bottom: 24px; }
+.phase-card { background: #fff; border: 1px solid #E5E7EB; border-radius: 16px; padding: 24px; margin-bottom: 16px; display: grid; grid-template-columns: 120px 1fr; gap: 24px; }
+.phase-card .phase-label { font-size: 11px; color: #6B7280; font-weight: 600; text-transform: uppercase; }
+.phase-card h3 { font-size: 18px; margin: 4px 0 8px; }
+.phase-card .duration { color: #6B7280; font-size: 13px; }
+.phase-card ul { list-style: none; padding-left: 0; }
+.phase-card li { padding: 4px 0 4px 16px; position: relative; font-size: 13px; color: #374151; }
+.phase-card li::before { content: '·'; position: absolute; left: 0; color: #9CA3AF; }
+
+/* ========== Risks ========== */
+.risks { padding: 32px 40px; max-width: 1200px; margin: 0 auto; padding-bottom: 80px; }
+.risks h2 { font-size: 24px; margin-bottom: 24px; }
+.risk-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.risk-card { background: #fff; border-left: 4px solid #DC2626; border-radius: 8px; padding: 18px 20px; }
+.risk-card h4 { font-size: 14px; margin-bottom: 6px; }
+.risk-card p { font-size: 13px; color: #4B5563; line-height: 1.6; }
+.risk-card .mitigation { margin-top: 8px; padding-top: 8px; border-top: 1px solid #F3F4F6; font-size: 12px; color: #065F46; }
+.risk-card .mitigation::before { content: '완화: '; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- Demo top bar (NOT part of the actual product, just to switch views) -->
+<div class="demo-chrome">
+  <h1>Hiring Center - 하이브리드 런치 전략 (2026.05.05)</h1>
+  <nav>
+    <button data-view="overview" class="active">전략 개요</button>
+    <button data-view="after">HC 디자인 스킨 적용</button>
+    <button data-view="embed">HC MVP 활용</button>
+    <button data-view="mechanism">메뉴별 처리 전략</button>
+    <button id="full-launch-btn" style="background: #1A1A1A; color: #fff;">하이브리드 mock-up ↗</button>
+  </nav>
+</div>
+
+<!-- ========== View 1: Overview (C-level 어휘) ========== -->
+<section class="view active" id="overview">
+  <div class="overview">
+    <h2>하이브리드 전략 개요</h2>
+    <p class="lede">하이어링센터(HC) MVP는 현재 약 1,700개 기업을 대상으로 CBT를 진행 중이다. 그러나 잡코리아 기업서비스의 전체 회원을 HC로 이관하려면 <strong>기존 기능을 동일한 수준으로 제공할 수 있는 기능 패리티</strong> 확보가 선행되어야 하며, 그 개발 완료 시점은 현재 가늠하기 어려운 상황이다.<br><br>
+    본 전략은 <strong>HC의 기능 패리티 도달을 전제로 하지 않는 점진적 전환 모델</strong>이다. 잡코리아 기업서비스의 기존 기능은 그대로 활용하면서, HC에 신규 구축된 새 경험을 메뉴 단위로 순차적으로 이관해 제공한다. 그 과정에서 디자인 시스템은 처음부터 HC로 통일한다. 이 모델을 통해 기존 회원이 HC 풀 런치 시점에 한 번에 큰 전환 마찰을 겪을 위험은 분산·완화되며, 사용자에게는 잡코리아 기업서비스가 <strong>서서히 모던화되어가는 자연스러운 변화</strong>로 인식된다.</p>
+
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px;">
+      <div style="background: #FEF2F2; border: 1px solid #FECACA; border-radius: 12px; padding: 20px;">
+        <div style="font-size: 11px; color: #991B1B; font-weight: 700; letter-spacing: 0.05em; margin-bottom: 6px;">현재 리스크</div>
+        <div style="font-size: 22px; font-weight: 800; color: #7F1D1D; margin-bottom: 8px;">전환 시점 불확실 · 일괄 전환</div>
+        <p style="font-size: 12px; color: #7F1D1D; line-height: 1.6;">HC 패리티 완성을 기다려야 풀 런치를 시작할 수 있는 구조다. 그 시점이 명확하지 않아 풀 런치가 계속 미뤄질 수 있고, 풀 런치 시점에는 전체 회원이 한꺼번에 새 환경으로 전환된다.</p>
+      </div>
+      <div style="background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 12px; padding: 20px;">
+        <div style="font-size: 11px; color: #065F46; font-weight: 700; letter-spacing: 0.05em; margin-bottom: 6px;">본 전략의 가치</div>
+        <div style="font-size: 22px; font-weight: 800; color: #064E3B; margin-bottom: 8px;">단계별 노출 · 마찰 분산</div>
+        <p style="font-size: 12px; color: #064E3B; line-height: 1.6;">HC MVP 자산을 메뉴 단위로 단계적으로 잡코리아 기업서비스에 노출한다. 메뉴별로 적정 깊이(그대로 활용 / 일부 활용+커스텀 / 디자인 시스템만 적용)를 선택해 적용. 새 경험이 패리티 완성보다 빨리 사용자에게 도달하고, 전환 마찰이 시간에 걸쳐 분산된다.</p>
+      </div>
+      <div style="background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 12px; padding: 20px;">
+        <div style="font-size: 11px; color: #1E40AF; font-weight: 700; letter-spacing: 0.05em; margin-bottom: 6px;">선결 과제 · 병행 트랙</div>
+        <div style="font-size: 22px; font-weight: 800; color: #1E3A8A; margin-bottom: 8px;">마이그레이션 + 신규 기능 설계</div>
+        <p style="font-size: 12px; color: #1E3A8A; line-height: 1.6;">본 전략은 UX 측 점진 전환만 다룬다. ① <strong>데이터 마이그레이션</strong>은 엔지니어링 트랙에서 병행 진행 필요. ② <strong>공고 캠페인화 등 풀 런치 전략에서 제안된 신규 기능</strong>은 제품 트랙으로 순차 설계·적용 필요. 병행 작업이 모두 완료되는 시점이 곧 풀 런치다.</p>
+      </div>
+    </div>
+
+    <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 12px;">전략 핵심 — 3단계 처리 모델</h3>
+    <div style="background: #fff; border: 1px solid #E5E7EB; border-radius: 14px; padding: 24px; margin-bottom: 28px;">
+      <p style="font-size: 14px; color: #4B5563; line-height: 1.8; margin-bottom: 18px;">
+        잡코리아 기업서비스의 <strong>메뉴 IA(정보 구조)</strong>를 기본으로 하되, 메뉴별 HC 자산의 활용 깊이에 따라 <strong>3단계 처리 모델</strong>을 적용한다.
+      </p>
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;">
+        <div style="background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 10px; padding: 16px;">
+          <div style="display: inline-block; background: #DBEAFE; color: #1E40AF; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 4px; margin-bottom: 10px;">1단계 · HC 디자인 시스템 적용</div>
+          <p style="font-size: 12px; color: #1E3A8A; margin-bottom: 10px; line-height: 1.55;">레거시 콘텐츠·기능 그대로, 디자인 스킨만 HC로. <strong>FE만 작업, BE 작업 없거나 최소 수정.</strong></p>
+          <ul style="list-style: none; padding-left: 0; font-size: 13px; color: #1A1A1A; line-height: 1.85; margin: 0;">
+            <li>· 인재관리</li>
+            <li>· 원픽</li>
+            <li>· 헤드헌팅 의뢰</li>
+            <li>· 기업라운지</li>
+          </ul>
+        </div>
+        <div style="background: #FFFBEB; border: 1px solid #FCD34D; border-radius: 10px; padding: 16px;">
+          <div style="display: inline-block; background: #FEF3C7; color: #92400E; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 4px; margin-bottom: 10px;">2단계 · HC MVP 일부 활용</div>
+          <p style="font-size: 12px; color: #78350F; margin-bottom: 10px; line-height: 1.55;">HC MVP 코드를 활용하되 레거시 데이터·구조와 충돌하는 부분 수정 필요, <strong> P0·P1 전략 추가 반영 필요.</strong></p>
+          <ul style="list-style: none; padding-left: 0; font-size: 13px; color: #1A1A1A; line-height: 1.85; margin: 0;">
+            <li>· <strong>홈</strong> <span style="color:#92400E;font-size:11px;">P0·홈 UX 개선</span></li>
+            <li>· <strong>공고 관리</strong> <span style="color:#92400E;font-size:11px;">P0· AI공고 등록 반영, 1공고 N직무 신규 설계</span></li>
+            <li>· <strong>지원자 관리</strong> <span style="color:#92400E;font-size:11px;">P0·레거시 구조 반영</span></li>
+            <li>· <strong>유료 이용내역</strong> <span style="color:#92400E;font-size:11px;">P1·계약 비즈머니 반영</span></li>
+          </ul>
+        </div>
+        <div style="background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 10px; padding: 16px;">
+          <div style="display: inline-block; background: #DCFCE7; color: #166534; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 4px; margin-bottom: 10px;">3단계 · HC MVP 그대로 임베드</div>
+          <p style="font-size: 12px; color: #064E3B; margin-bottom: 10px; line-height: 1.55;">레거시 구조와 충돌 거의 없음. <strong>HC 자산 그대로 노출.</strong></p>
+          <ul style="list-style: none; padding-left: 0; font-size: 13px; color: #1A1A1A; line-height: 1.85; margin: 0;">
+            <li>· <strong>인재 검색</strong> ← HC 인재풀 (Talent Agent 포함)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== D: 본 전략 vs 신규 구축 비교 프레임 ========== -->
+    <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 12px;">의사결정 사항 — 어느 모델이 더 적은 비용·기간으로 풀 런치에 도달하는가</h3>
+    <div style="background: #fff; border: 1px solid #E5E7EB; border-radius: 14px; padding: 24px; margin-bottom: 28px;">
+      <p style="font-size: 13.5px; color: #4B5563; line-height: 1.75; margin-bottom: 16px;">
+        본 의사결정의 핵심은 <strong>"같은 풀 런치 도달 시점까지 어느 쪽이 더 적은 비용·기간으로 가능한가"</strong>다. 본 전략은 HC MVP를 단계적으로 활용해 신규 구축 대비 작업량을 줄이고, 단계별 노출로 사용자·사업 학습 기회를 함께 얻을 수 있다. 다만 HC MVP가 100% 패리티 수준이 아니므로 메뉴별 구조 수정·추가 설계 작업이 동반되며, 이 작업량이 신규 구축에 근접하는 메뉴에서는 신규 구축이 합리적일 수도 있다.
+      </p>
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+          <thead>
+            <tr style="background: #F9FAFB;">
+              <th style="text-align: left; padding: 10px 14px; border-bottom: 2px solid #E5E7EB; font-weight: 700; width: 22%;">측면</th>
+              <th style="text-align: left; padding: 10px 14px; border-bottom: 2px solid #E5E7EB; font-weight: 700;">신규 구축 (패리티 100% 후 풀 런치)</th>
+              <th style="text-align: left; padding: 10px 14px; border-bottom: 2px solid #E5E7EB; font-weight: 700; background: #ECFDF5;">본 전략 (3단계 모델)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="padding: 12px 14px; border-bottom: 1px solid #F3F4F6; font-weight: 600;">총 작업량</td>
+              <td style="padding: 12px 14px; border-bottom: 1px solid #F3F4F6; color: #6B7280;">6개 메뉴 100% 구현 필요(원픽, 헤드헌팅 의뢰, 기업라운지 제외)</td>
+              <td style="padding: 12px 14px; border-bottom: 1px solid #F3F4F6; background: #F0FDF4;">기존 서비스 활용+HC 자산 재사용</td>
+            </tr>
+            <tr>
+              <td style="padding: 12px 14px; border-bottom: 1px solid #F3F4F6; font-weight: 600;">출시 속도</td>
+              <td style="padding: 12px 14px; border-bottom: 1px solid #F3F4F6; color: #6B7280;">패리티 도달 후 한 번에 (10월 이후)</td>
+              <td style="padding: 12px 14px; border-bottom: 1px solid #F3F4F6; background: #F0FDF4;">메뉴별 단계 노출 (1단계 디자인 스킨부터 즉시 적용 가능)</td>
+            </tr>
+            <tr>
+              <td style="padding: 12px 14px; border-bottom: 1px solid #F3F4F6; font-weight: 600;">사용자 마찰</td>
+              <td style="padding: 12px 14px; border-bottom: 1px solid #F3F4F6; color: #6B7280;">단일 시점 일괄 전환</td>
+              <td style="padding: 12px 14px; border-bottom: 1px solid #F3F4F6; background: #F0FDF4;">시간에 걸쳐 분산</td>
+            </tr>
+            <tr>
+              <td style="padding: 12px 14px; border-bottom: 1px solid #F3F4F6; font-weight: 600;">학습·검증</td>
+              <td style="padding: 12px 14px; border-bottom: 1px solid #F3F4F6; color: #6B7280;">출시 후 일괄 측정</td>
+              <td style="padding: 12px 14px; border-bottom: 1px solid #F3F4F6; background: #F0FDF4;">메뉴 단위로 노출·측정·반영</td>
+            </tr>
+            <tr>
+              <td style="padding: 12px 14px; border-bottom: 1px solid #F3F4F6; font-weight: 600;">코드 부채</td>
+              <td style="padding: 12px 14px; border-bottom: 1px solid #F3F4F6; color: #6B7280;">신규 단일 코드</td>
+              <td style="padding: 12px 14px; border-bottom: 1px solid #F3F4F6; background: #F0FDF4;">레거시+HC 이중 관리</td>
+            </tr>
+            <tr>
+              <td style="padding: 12px 14px; font-weight: 600;">의사결정 단위</td>
+              <td style="padding: 12px 14px; color: #6B7280;">풀 런치 범위 설정 시 한 번</td>
+              <td style="padding: 12px 14px; background: #F0FDF4;">메뉴별 ROI 단계별</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top: 16px; padding: 14px 18px; background: #FFFBEB; border-left: 4px solid #F59E0B; border-radius: 6px; font-size: 12.5px; color: #78350F; line-height: 1.7;">
+        <strong>비용 판단 기준 — 메뉴별 ROI:</strong> 본 전략은 ① 기존 서비스+HC 자산 재사용으로 작업량을 줄이고, ② 단계별 노출로 학습 기회를 얻을 때 유효. 그러나 어떤 메뉴의 구조 수정·추가 설계 작업량이 신규 구축의 일정 비율(예: 70% 이상)을 넘으면 그 메뉴는 신규 구축이 더 싸다. 특히 <strong>지원자 관리</strong>처럼 잡코리아 공고와 데이터가 강하게 결합된 메뉴는 작업량 추정을 사전 진행해 결정해야 한다.
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ========== View 2: Before — 실제 두 서비스 사이드바이사이드 ========== -->
+<!-- ========== View 3 will be replaced below with real-shot comparison ========== -->
+<section class="view" id="after">
+  <div class="real-shot" style="margin-bottom: 0; padding-bottom: 0;">
+    <div style="background: #F9FAFB; border-left: 4px solid #2563EB; padding: 14px 18px; margin: 0 8px 16px; border-radius: 6px;">
+      <div style="font-size: 12px; color: #1E40AF; font-weight: 700; letter-spacing: 0.05em; margin-bottom: 4px;">필요 작업</div>
+      <div style="font-size: 13px; color: #1F2937; line-height: 1.7;">
+        <strong>디자이너</strong>: 잡코리아 기업서비스 페이지 단위로 HC 디자인 시스템 매핑 규칙 정의 (컬러/타이포/spacing/컴포넌트).<br>
+        <strong>FE</strong>: HC 디자인 토큰 CSS 추가 + 잡코리아 기존 CSS 오버라이드. 컴포넌트 단위로 단계 적용. <strong>백엔드 코드 무수정.</strong>
+      </div>
+    </div>
+
+    <div class="pair" style="margin-bottom: 16px; padding: 0 8px;">
+      <div class="col">
+        <h3>레거시 (현재)</h3>
+        <div class="meta">https://www.jobkorea.co.kr/Corp/Person/Talent · 잡코리아 기업서비스 · 인재관리</div>
+        <div class="shot-frame">
+          <div style="background: #fff; width: 100%; height: 100%; display: flex; flex-direction: column; font-family: 'Pretendard', sans-serif;">
+            <!-- JK promo -->
+            <div style="background: linear-gradient(135deg, #3045BF 0%, #4A6FFF 100%); color: #fff; text-align: center; padding: 8px; font-size: 11px;">성과에 기반한 채용 상품 ◆ <strong>스마트픽</strong>으로 채용의 효율을 높여보세요</div>
+            <!-- JK header -->
+            <div style="background: #323743; color: #fff; padding: 0 16px; height: 40px; display: flex; align-items: center; justify-content: space-between;">
+              <div style="font-family: 'Arial Black', sans-serif; font-size: 16px; font-weight: 900; letter-spacing: -0.5px;">JOBKOREA</div>
+              <div style="display: flex; gap: 12px; font-size: 10px;"><span>서비스점검 ▾</span><span>인증 ▾</span><span>고객센터</span><span>로그아웃</span></div>
+            </div>
+            <!-- JK GNB -->
+            <div style="background: #323743; padding: 0 16px; height: 36px; display: flex; align-items: center; gap: 12px; border-top: 1px solid rgba(255,255,255,0.06);">
+              <span style="color:#fff;font-size:14px;opacity:0.85;">≡</span>
+              <span style="color:#fff;font-size:11px;">홈</span>
+              <span style="color:#fff;font-size:11px;">공고등록</span>
+              <span style="color:#fff;font-size:11px;">공고·지원자 관리</span>
+              <span style="color:#fff;font-size:11px;">인재검색</span>
+              <span style="color:#fff;font-size:11px;font-weight:700;border-bottom:2px solid #2DB400;padding-bottom:2px;">인재관리</span>
+              <span style="color:#fff;font-size:11px;">원픽</span>
+              <span style="color:#fff;font-size:11px;">헤드헌팅 의뢰</span>
+              <span style="color:#fff;font-size:11px;">기업라운지</span>
+              <span style="color:#fff;font-size:11px;margin-left:auto;">유료 이용내역</span>
+              <span style="color:#fff;font-size:11px;">서비스 상품안내 <span style="background:#FF3F3F;font-size:8px;padding:1px 3px;border-radius:2px;">SALE</span></span>
+            </div>
+            <!-- Body: side menu + main -->
+            <div style="display: grid; grid-template-columns: 140px 1fr; flex: 1; background: #F3F5F7;">
+              <aside style="background: #fff; padding: 16px 12px; border-right: 1px solid #E5E8ED;">
+                <div style="font-size: 12px; font-weight: 700; color: #2865E0; padding: 6px 8px; background: #EFF4FF; border-radius: 4px;">포지션 제안 인재</div>
+                <div style="font-size: 12px; color: #555; padding: 6px 8px; margin-top: 2px;">스크랩 인재</div>
+                <div style="font-size: 12px; color: #555; padding: 6px 8px; margin-top: 2px;">최근 본 인재</div>
+                <div style="font-size: 12px; color: #555; padding: 6px 8px; margin-top: 2px;">우리기업 관심인재</div>
+                <div style="font-size: 12px; color: #555; padding: 6px 8px; margin-top: 2px;">FAQ</div>
+              </aside>
+              <div style="padding: 16px;">
+                <h2 style="font-size: 16px; font-weight: 800; color: #222; margin: 0 0 4px;">포지션 제안 인재</h2>
+                <div style="display: flex; gap: 14px; border-bottom: 1px solid #E5E8ED; padding-bottom: 6px; margin-top: 12px;">
+                  <span style="font-size: 11px; color: #2865E0; font-weight: 700; padding-bottom: 4px; border-bottom: 2px solid #2865E0;">전체 0</span>
+                  <span style="font-size: 11px; color: #777;">수락 0</span>
+                  <span style="font-size: 11px; color: #777;">거절 0</span>
+                  <span style="font-size: 11px; color: #777;">미응답 0</span>
+                </div>
+                <div style="display: flex; gap: 6px; align-items: center; margin: 12px 0; flex-wrap: wrap;">
+                  <span style="font-size: 11px; padding: 4px 8px; border: 1px solid #E5E8ED; border-radius: 3px; color: #555;">🖨 인쇄하기</span>
+                  <span style="font-size: 11px; padding: 4px 8px; border: 1px solid #E5E8ED; border-radius: 3px; color: #555;">1개월씩 조회</span>
+                  <span style="margin-left: auto; font-size: 11px; padding: 4px 8px; border: 1px solid #E5E8ED; border-radius: 3px; color: #999;">🔍 이름, 학교, 전공, 회사…</span>
+                </div>
+                <div style="background: #fff; border: 1px solid #E5E8ED; padding: 32px 16px; text-align: center;">
+                  <div style="font-size: 28px; opacity: 0.4; margin-bottom: 6px;">📩</div>
+                  <div style="font-size: 12px; color: #333; font-weight: 600; margin-bottom: 4px;">포지션제안을 보낸 인재가 없습니다</div>
+                  <div style="font-size: 10px; color: #888; margin-bottom: 10px;">좋은 인재에게 이직 제안 해보세요.</div>
+                  <span style="display: inline-block; font-size: 11px; padding: 6px 14px; background: #2865E0; color: #fff; border-radius: 3px;">인재검색하기</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <ul class="annotations">
+          <li>다크 헤더 + 가로 톱 네비 (인재관리 active, 녹색 active underline)</li>
+          <li>좌측 단순 사이드 메뉴 + 본문 빈 상태(포지션제안 인재 0건) 또는 카드 리스트</li>
+          <li>한국형 레거시 B2B 룩 — 푸른 액센트(#2865E0), 정보 집약형 단순 테이블</li>
+          <li>스마트픽 그라디언트 promo 배너 + 우측 상단 SALE 뱃지</li>
+        </ul>
+      </div>
+      <div class="col">
+        <h3>HC 디자인 시스템 적용 후 <span class="pill cbt">v5 mock</span></h3>
+        <div class="meta">동일 URL · 동일 메뉴 IA · 동일 콘텐츠 · 룩만 HC로</div>
+        <div class="shot-frame"><img src="v10-talent-mgmt.png" alt="HC 디자인 적용된 인재관리 mock-up"></div>
+        <ul class="annotations">
+          <li>JK GNB 셸(다크 헤더 + 톱 네비) <strong>그대로 유지</strong> + 메뉴 뱃지(HC/SKIN)</li>
+          <li>본문은 잡코리아 인재관리 기능 그대로 + HC 디자인 토큰(Pretendard, 라운드, 다크 CTA 등) 적용</li>
+          <li>좌측 사이드 메뉴(포지션 제안·스크랩·최근 본·우리기업 관심·FAQ) 구조 유지, 카드 라운드·spacing만 모던화</li>
+          <li>빈 상태 일러스트·CTA(검정 다크 버튼)도 HC 디자인 시스템에 맞춤</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== View 4: HC 임베드 — 지원자 관리 비포·애프터 ========== -->
+<section class="view" id="embed">
+  <div class="real-shot" style="margin-bottom: 0; padding-bottom: 0;">
+    <div style="background: #F9FAFB; border-left: 4px solid #F59E0B; padding: 14px 18px; margin: 0 8px 16px; border-radius: 6px;">
+      <div style="font-size: 12px; color: #92400E; font-weight: 700; letter-spacing: 0.05em; margin-bottom: 4px;">필요 작업</div>
+      <div style="font-size: 13px; color: #1F2937; line-height: 1.7;">
+        <strong>FE</strong>: 잡코리아 기업서비스 페이지(.NET) 안에 HC 화면 임베드(iframe 또는 reverse proxy). 외곽 GNB는 잡코리아 그대로, 본문만 HC 컨텐츠. <strong>postMessage로 양방향 통신</strong>(라우팅·토스트·카운터 갱신).<br>
+        <strong>BE (하이어링센터)</strong>: 임베드 모드 응답 추가 — HC 자체 헤더·사이드바 hide query, 외부 진입 시 SSO 토큰 전달, 채용 단계 편집·일괄 액션 등 신규 API. <strong>잡코리아 기업서비스 지원자 데이터 ↔ HC 데이터 모델 매핑 정의</strong>(jobPostingId·단계·메모·면접 제안·차단 내역).<br>
+        <strong>BE (레거시)</strong>: 컨테이너 페이지 추가, IIS/LB 측 reverse proxy 룰, 도메인 쿠키 공유 검증. <strong>전형 단계가 잡코리아 공고에서 설정되므로 HC 단계 편집 동기화·일부 비활성화 필요.</strong>
+      </div>
+    </div>
+
+    <div class="pair" style="margin-bottom: 16px; padding: 0 8px;">
+      <div class="col">
+        <h3>레거시 (현재)</h3>
+        <div class="meta">https://www.jobkorea.co.kr/Corp/Applicant/List · 잡코리아 기업서비스</div>
+        <div class="shot-frame"><img src="figma/jk-applicant-list.png" alt="JK 지원자 관리 실제 캡처"></div>
+        <ul class="annotations">
+          <li>다크 헤더 + 가로 톱 네비 (공고·지원자 관리 active)</li>
+          <li>공고 카드 + 단계별 탭(전체·이상사·서류통과·최종합격·불합격)</li>
+          <li>지원자 1줄 = 1행 단순 테이블, 면접일자/진행상태 컬럼</li>
+          <li>우측 사이드 메뉴(열람 처리·심사처리·면접대상·합격대상 등)</li>
+          <li>일괄 처리·칸반·면접 제안 메시지 등 운영 도구 부족</li>
+        </ul>
+      </div>
+      <div class="col">
+        <h3>HC MVP 활용 (변경 후) <span class="pill cbt">v5 mock</span></h3>
+        <div class="meta">JK GNB 셸 그대로 + 본문에 HC 지원자 관리 + 잡코리아 구조 맞춰 커스텀</div>
+        <div class="shot-frame"><img src="v10-applicants.png" alt="HC MVP 활용 지원자 관리 mock-up"></div>
+        <ul class="annotations">
+          <li>외곽: 잡코리아 다크 헤더 + 가로 톱 네비 그대로 (메뉴 뱃지 HC/SKIN 표시)</li>
+          <li>본문: HC 지원자 관리 (좌측 지원자 목록·면접 캘린더·차단 내역·연락 설정 + 단계별 탭 접수·서류·1·2차·최종)</li>
+          <li>지원자 카드 with 학력·경력·지원일·현재 단계 + 이력서 보기·스크랩</li>
+          <li>일괄 차단·이력서 일괄 다운로드·단계 이동 등 운영 도구 풍부</li>
+          <li>잡코리아 공고와 데이터 모델 매핑·동기화 + Notion P0·S 지원자 관리 보완 작업 동반</li>
+        </ul>
+      </div>
+    </div>
+
+    <div style="background: #F9FAFB; padding: 14px 18px; margin: 16px 8px 32px; border-radius: 8px; font-size: 12.5px; color: #4B5563; line-height: 1.7;">
+      <strong>왜 단순 임베드가 아닌 "MVP 활용 + 커스텀"인가:</strong> 잡코리아 기업서비스의 지원자 데이터 모델은 단순 단계 enum + 메모 정도. HC는 <strong>채용 단계 편집(workflow customization), 일괄 액션 transaction, 면접 제안 메시지(채팅 모델), 차단 내역, 연락 설정</strong>까지 새 모델로 확장됨. 또한 <strong>전형 단계 설정 권한이 잡코리아 공고에 있으므로 HC의 단계 편집 기능을 동기화·일부 비활성화</strong>해야 한다. 단순 임베드만으로는 데이터 흐름이 끊기므로, 양 서비스 데이터 모델 매핑·sync 정의가 선행되어야 한다.
+    </div>
+  </div>
+</section>
+
+<!-- ========== View 5: Mechanism (메뉴 적용 방식 위 / 요청 흐름 아래) ========== -->
+<section class="view" id="mechanism">
+  <div class="mechanism">
+    <h2>메뉴별 처리 전략</h2>
+
+    <div class="menu-handling" style="margin-bottom: 28px;">
+      <h3 style="font-size: 16px; margin-bottom: 16px;">메뉴 적용 방식 — 9개 메뉴 풀 매핑 (3단계 모델 + Notion P0/P1 연계)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 18%;">잡코리아 메뉴 (HC와 정렬)</th>
+            <th style="width: 28%;">HC 대응</th>
+            <th style="width: 18%;">처리 단계</th>
+            <th>구조 수정, 추가 설계 (풀런치 P0,P1 적용)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="background: #FFFBEB;">
+            <td><strong>홈</strong></td>
+            <td>HC 워크스페이스 홈 (Talent Agent, 일정, 공고 현황)</td>
+            <td><span style="display:inline-block;background:#FEF3C7;color:#92400E;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;">2단계 · HC MVP 일부 활용</span></td>
+            <td>HC 채용 진행 화면 유지 + <strong>"진행중 공고와 잘 맞는 인재", "추천 인재" 영역 추가</strong>. <span style="color:#92400E;font-size:11px;font-weight:700;">P0·홈 UX 개선</span></td>
+          </tr>
+          <tr style="background: #FFFBEB;">
+            <td><strong>공고등록</strong> → <strong>공고 관리</strong></td>
+            <td>HC 공고 관리 (진행중/대기/마감 탭, AI 작성)</td>
+            <td><span style="display:inline-block;background:#FEF3C7;color:#92400E;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;">2단계 · HC MVP 일부 활용</span></td>
+            <td>AI 공고 등록·1공고 N직무·구매 여정 신규 설계. <span style="color:#92400E;font-size:11px;font-weight:700;">P0·AI공고 등록 반영, 1공고 N직무 신규 설계</span></td>
+          </tr>
+          <tr style="background: #FFFBEB;">
+            <td><strong>공고·지원자 관리</strong> → <strong>지원자 관리</strong></td>
+            <td>HC 지원자 관리 (단계별 탭, 칸반/리스트, 일괄 액션)</td>
+            <td><span style="display:inline-block;background:#FEF3C7;color:#92400E;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;">2단계 · HC MVP 일부 활용</span></td>
+            <td>전형 단계 설정 권한이 잡코리아 공고에 있으므로 HC 단계 편집 동기화·일부 비활성화 + 데이터 모델 매핑. <span style="color:#92400E;font-size:11px;font-weight:700;">P0·레거시 구조 반영</span></td>
+          </tr>
+          <tr style="background: #ECFDF5;">
+            <td><strong>인재검색</strong></td>
+            <td>HC 인재풀 (인재 검색 + 포지션 제안 + Talent Agent 포함)</td>
+            <td><span style="display:inline-block;background:#DCFCE7;color:#166534;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;">3단계 · HC MVP 그대로</span></td>
+            <td>HC 인재풀과 동일 메뉴. 레거시 구조와 충돌 거의 없음. HC 자산 그대로 노출.</td>
+          </tr>
+          <tr style="background: #EFF6FF;">
+            <td>인재관리</td>
+            <td>잡코리아 콘텐츠(스크랩·최근 본·관심) + HC 디자인 시스템</td>
+            <td><span style="display:inline-block;background:#DBEAFE;color:#1E40AF;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;">1단계 · HC 디자인 시스템</span></td>
+            <td>FE만 작업, BE 작업 없거나 최소 수정.</td>
+          </tr>
+          <tr style="background: #EFF6FF;">
+            <td>원픽</td>
+            <td>잡코리아 원픽 (인재 추천 서비스) + HC 디자인 시스템</td>
+            <td><span style="display:inline-block;background:#DBEAFE;color:#1E40AF;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;">1단계 · HC 디자인 시스템</span></td>
+            <td>원픽 사업 의사결정과 별개로 메뉴는 유지.</td>
+          </tr>
+          <tr style="background: #EFF6FF;">
+            <td>헤드헌팅 의뢰</td>
+            <td>잡코리아 헤드헌팅 의뢰 + HC 디자인 시스템</td>
+            <td><span style="display:inline-block;background:#DBEAFE;color:#1E40AF;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;">1단계 · HC 디자인 시스템</span></td>
+            <td>서치펌·헤드헌팅 회원 이관 검토와 무관.</td>
+          </tr>
+          <tr style="background: #EFF6FF;">
+            <td>기업라운지</td>
+            <td>잡코리아 HR/연봉, 기업러닝, 문서서식 + HC 디자인 시스템</td>
+            <td><span style="display:inline-block;background:#DBEAFE;color:#1E40AF;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;">1단계 · HC 디자인 시스템</span></td>
+            <td>외부 콘텐츠 자료 페이지는 새 탭 처리 가능.</td>
+          </tr>
+          <tr style="background: #FFFBEB;">
+            <td><strong>유료 이용내역</strong></td>
+            <td>HC 결제 관리 (비즈머니, 충전·소진·환불)</td>
+            <td><span style="display:inline-block;background:#FEF3C7;color:#92400E;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;">2단계 · HC MVP 일부 활용</span></td>
+            <td>HC 결제 모델에 <strong>계약 비즈머니·충전금</strong> 등 잡코리아 결제 모델 추가 반영. <span style="color:#92400E;font-size:11px;font-weight:700;">P1·계약 비즈머니 반영</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="flow-diagram">
+      <h3>요청 흐름 (Claude 제안)</h3>
+      <p style="font-size: 12.5px; color: #6B7280; margin: -8px 0 14px;">예시: 사용자가 가로 톱 네비의 <strong>"지원자 관리"</strong> 클릭 시 동작 (2단계 · HC MVP 일부 활용)</p>
+      <div class="flow-row">
+        <div class="num">1</div>
+        <div>사용자가 잡코리아 기업서비스(<code>www.jobkorea.co.kr/Corp/Main</code>) 접속. 외곽은 잡코리아 그대로(다크 헤더 + 가로 톱 네비), 메뉴별 처리 단계에 따라 본문 렌더링</div>
+      </div>
+      <div class="flow-row">
+        <div class="num">2</div>
+        <div>가로 톱 네비의 "지원자 관리" 클릭 → 잡코리아 URL 그대로 <code>/Corp/Applicant/List</code>로 이동 (deep link·외부 인입 트래픽 보존)</div>
+      </div>
+      <div class="flow-row">
+        <div class="num">3</div>
+        <div>잡코리아 .NET 서버는 컨테이너 페이지(외곽 GNB)만 서빙. 본문 영역은 <strong>HC MVP 지원자 관리 코드를 활용</strong>해 노출 — <code>hiringcenter.jobkorea.co.kr/embed/applicant/list?jobPostingId={...}&ws={매핑된 워크스페이스}</code></div>
+      </div>
+      <div class="flow-row">
+        <div class="num">4</div>
+        <div>HC MVP 화면을 그대로 쓰지 않고 <strong>레거시 구조에 맞춰 일부 기능 동기화·비활성화</strong> — 전형 단계 설정 권한이 잡코리아 공고에 있으므로 HC 단계 편집 UI는 read-only 또는 hidden 처리</div>
+      </div>
+      <div class="flow-row">
+        <div class="num">5</div>
+        <div>SSO는 jobkorea.co.kr 통합 쿠키로 양쪽 도메인에서 자동 인식. 지원자 카드 인터랙션 시 HC API 호출 + <code>postMessage</code>로 외곽 GNB 카운터·토스트·라우팅 갱신</div>
+      </div>
+      <div class="flow-row">
+        <div class="num">6</div>
+        <div><strong>양쪽 데이터 모델 매핑·동기화</strong>(jobPostingId·단계·메모·면접 제안·차단 내역) — HC와 잡코리아 양방향 sync 정책 사전 정의 필요</div>
+      </div>
+      <div class="flow-row">
+        <div class="num">7</div>
+        <div>풀런치 P0·P1 추가 설계가 도달하면(예: 1공고 N직무, 캠페인화) 본문에 점진 반영 — 도달 전엔 현 시점 HC MVP 기능 범위로 운영</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<script>
+document.querySelectorAll('[data-view]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById(btn.dataset.view).classList.add('active');
+    document.querySelectorAll('[data-view]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+});
+
+// 하이브리드 런치 Mock-up: 새 창으로 v5 prototype 열기
+document.getElementById('full-launch-btn').addEventListener('click', () => {
+  window.open('hybrid-launch-mockup.html', '_blank', 'noopener');
+});
+</script>
+
+</body>
+</html>

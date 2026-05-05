@@ -1,0 +1,1764 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>하이브리드 런치 Mock-up</title>
+<meta name="viewport" content="width=1480">
+<style>
+  :root {
+    /* JK */
+    --jk-header-bg: #323743;
+    --jk-page-bg: #F3F5F7;
+    --jk-text: #333;
+    --jk-text-muted: #666;
+    --jk-border: #E5E8ED;
+    --jk-blue: #2865E0;
+    --jk-active-green: #2DB400;
+    --jk-orange: #F37029;
+
+    /* HC */
+    --hc-text-strong: #111827;
+    --hc-text: #4B5563;
+    --hc-text-muted: #9CA3AF;
+    --hc-text-light: #D1D5DB;
+    --hc-border: #E5E7EB;
+    --hc-border-soft: #F3F4F6;
+    --hc-bg-page: #FFFFFF;
+    --hc-bg-soft: #F9FAFB;
+    --hc-bg-active: #F3F4F6;
+    --hc-cta: #1F2937;
+    --hc-blue: #2563EB;
+    --hc-blue-soft: #DBEAFE;
+    --hc-blue-bg: #EFF6FF;
+    --hc-green: #16A34A;
+    --hc-green-soft: #DCFCE7;
+    --hc-purple: #7C3AED;
+    --hc-orange: #F59E0B;
+    --hc-pink-soft: #FCE7F3;
+
+    --ta-grad: linear-gradient(90deg, #4F46E5 0%, #7C3AED 50%, #C026D3 100%);
+
+    --font: 'Pretendard','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  }
+  *,*::before,*::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--font);
+    color: var(--jk-text);
+    background: #DDE3EA;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  /* ====== 모드 바 ====== */
+  .mode-bar {
+    background: #0B0F1A;
+    color: white;
+    padding: 10px 22px;
+    display: flex; align-items: center; gap: 14px;
+    position: sticky; top: 0; z-index: 999;
+  }
+  .mode-bar .label {
+    font-weight: 700; font-size: 11px; letter-spacing: 0.5px;
+    text-transform: uppercase; color: #93C5FD; margin-right: 8px;
+  }
+  .mode-bar .meta {
+    margin-left: auto; font-size: 11px; color: #94a3b8;
+  }
+  .mode-bar .meta b { color: white; }
+  .legend {
+    display: flex; gap: 12px; align-items: center; font-size: 11px; color: #cbd5e1;
+  }
+  .legend .item { display: inline-flex; align-items: center; gap: 5px; }
+  .legend .swatch { width: 10px; height: 10px; border-radius: 2px; }
+  .legend .swatch.hc { background: #DCFCE7; }
+  .legend .swatch.reskin { background: #DBEAFE; }
+  .legend .swatch.jk { background: #FEF3C7; }
+
+  /* ====== JK 셸 ====== */
+  .jk-promo {
+    background: linear-gradient(135deg, #3045BF 0%, #4A6FFF 100%);
+    color: white; text-align: center; padding: 12px 24px;
+    font-size: 13px; font-weight: 500; position: relative;
+  }
+  .jk-promo b { font-weight: 800; }
+  .jk-promo .x { position: absolute; right: 18px; top: 12px; opacity: 0.7; cursor: pointer; }
+  .jk-promo .smart-icon {
+    display: inline-block; width: 16px; height: 16px; vertical-align: -3px;
+    background: linear-gradient(135deg, #5D75FF, #B07AFF);
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    margin: 0 4px;
+  }
+  .jk-header {
+    background: var(--jk-header-bg); color: white;
+    padding: 0 32px; height: 60px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .jk-logo { font-family: 'Arial Black', 'Arial', sans-serif; font-size: 22px; font-weight: 900; color: white; letter-spacing: -0.8px; }
+  .jk-header-right { display: flex; align-items: center; gap: 26px; font-size: 13px; }
+  .jk-header-right span { cursor: pointer; }
+  .jk-header-right .has-arrow::after { content: ' ▾'; font-size: 9px; opacity: 0.7; margin-left: 2px; }
+  .jk-gnb-row {
+    background: var(--jk-header-bg); padding: 0 32px;
+    display: flex; align-items: center; height: 50px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .jk-gnb-burger { color: white; font-size: 20px; padding: 0 22px 0 0; cursor: pointer; opacity: 0.85; }
+  .jk-gnb { display: flex; align-items: center; flex: 1; }
+  .jk-gnb-item {
+    color: white; padding: 14px 16px; cursor: pointer;
+    font-size: 14.5px; font-weight: 500; position: relative; line-height: 1;
+  }
+  .jk-gnb-item:hover { opacity: 0.85; }
+  .jk-gnb-item.active { font-weight: 700; }
+  .jk-gnb-item.active::after {
+    content: ''; position: absolute; bottom: -2px; left: 16px; right: 16px;
+    height: 3px; background: var(--jk-active-green); border-radius: 2px 2px 0 0;
+  }
+  .jk-gnb-item .badge {
+    font-size: 9px; padding: 1px 5px; border-radius: 3px;
+    margin-left: 4px; font-weight: 700; vertical-align: middle;
+  }
+  .jk-gnb-item .badge.hc { background: var(--hc-green-soft); color: #166534; }
+  .jk-gnb-item .badge.skin { background: var(--hc-blue-soft); color: #1E40AF; }
+  .jk-gnb-badge-purple {
+    position: absolute; top: -8px; left: 50%; transform: translateX(-50%);
+    background: #6166D6; color: white; font-size: 10px; padding: 2px 6px;
+    border-radius: 10px; white-space: nowrap; font-weight: 500;
+  }
+  .jk-gnb-right { display: flex; align-items: center; gap: 22px; color: white; font-size: 13.5px; }
+  .jk-gnb-right .menu-link { cursor: pointer; }
+  .jk-gnb-right .menu-link:hover { opacity: 0.85; }
+  .jk-gnb-right .menu-link.active { font-weight: 700; position: relative; }
+  .jk-gnb-right .menu-link.active::after {
+    content: ''; position: absolute; bottom: -16px; left: 0; right: 0;
+    height: 3px; background: var(--jk-active-green); border-radius: 2px 2px 0 0;
+  }
+  .jk-gnb-right .sale {
+    background: #FF3F3F; color: white; font-size: 9.5px; font-weight: 700;
+    padding: 2px 5px; border-radius: 2px; margin-left: 4px; vertical-align: middle;
+  }
+  .jk-notice {
+    background: white; padding: 11px 32px; border-bottom: 1px solid var(--jk-border);
+    font-size: 12px; color: var(--jk-text-muted);
+  }
+  .jk-notice b { color: var(--jk-text); margin-right: 6px; font-weight: 700; }
+
+  .jk-body { background: var(--hc-bg-page); padding-bottom: 40px; min-height: calc(100vh - 165px); }
+  .jk-page { display: none; }
+  .jk-page.active { display: block; }
+
+  /* ============================================================
+     HC 컴포넌트 (재사용)
+     ============================================================ */
+  .hc-shell { max-width: 1380px; margin: 0 auto; padding: 24px 32px 60px 32px; }
+
+  /* 워크스페이스 셀렉터 */
+  .fig-ws-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--hc-border);
+    margin-bottom: 22px;
+  }
+  .fig-ws-selector {
+    display: flex; align-items: center; gap: 10px;
+    cursor: pointer; font-size: 14px; color: var(--hc-text-strong); font-weight: 700;
+  }
+  .fig-ws-logo {
+    width: 30px; height: 30px;
+    background: linear-gradient(135deg, #4F46E5 0%, #818CF8 100%);
+    border-radius: 6px;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: white; box-shadow: 0 1px 3px rgba(79, 70, 229, 0.2);
+  }
+  .fig-ws-selector::after { content: ' ▾'; opacity: 0.5; font-size: 11px; margin-left: 4px; }
+  .fig-bread-right {
+    display: flex; align-items: center; gap: 16px;
+    font-size: 12.5px; color: var(--hc-text-muted);
+  }
+  .fig-bread-right b { color: var(--hc-text-strong); font-weight: 700; }
+
+  .fig-ta-banner {
+    background: var(--ta-grad);
+    color: white; padding: 14px 24px; border-radius: 12px;
+    margin-bottom: 24px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .fig-ta-banner .text { font-size: 14px; display: flex; align-items: center; gap: 8px; }
+  .fig-ta-banner .text b { font-weight: 800; }
+  .fig-ta-banner .ai-icon {
+    background: rgba(255,255,255,0.2); width: 24px; height: 24px;
+    border-radius: 6px; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .fig-ta-banner .cta {
+    background: rgba(255,255,255,0.2); color: white;
+    padding: 6px 14px; border-radius: 999px;
+    font-size: 12.5px; cursor: pointer; border: 1px solid rgba(255,255,255,0.3);
+  }
+
+  .fig-greet { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .fig-greet h1 {
+    margin: 0; font-size: 24px; font-weight: 800; color: var(--hc-text-strong);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .fig-master-tag { background: var(--hc-blue-soft); color: #1E40AF; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 4px; }
+  .fig-greet-stats { display: flex; gap: 12px; }
+  .fig-greet-stat {
+    font-size: 13px; color: var(--hc-text-muted);
+    display: flex; align-items: center; gap: 8px;
+    background: var(--hc-bg-soft); padding: 8px 14px; border-radius: 999px;
+  }
+  .fig-greet-stat b { color: var(--hc-text-strong); font-weight: 700; }
+
+  .fig-section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .fig-section-head h2 { margin: 0; font-size: 17px; font-weight: 800; color: var(--hc-text-strong); }
+
+  .fig-cta-black {
+    background: var(--hc-cta); color: white;
+    padding: 10px 18px; border: 0; border-radius: 8px;
+    font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .fig-cta-black:hover { background: #111827; }
+
+  .fig-btn-ghost {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 14px; border: 1px solid var(--hc-border); background: white;
+    border-radius: 8px; font-size: 12.5px; cursor: pointer; font-family: inherit;
+    color: var(--hc-text);
+  }
+  .fig-btn-ghost:hover { background: var(--hc-bg-soft); }
+
+  .fig-card {
+    background: white; border: 1px solid var(--hc-border);
+    border-radius: 12px; padding: 22px;
+  }
+  .fig-cards-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  .fig-tabs { display: inline-flex; background: var(--hc-bg-soft); border-radius: 8px; padding: 3px; }
+  .fig-tab { padding: 5px 14px; font-size: 12px; cursor: pointer; color: var(--hc-text-muted); border-radius: 5px; }
+  .fig-tab.active { background: white; color: var(--hc-text-strong); font-weight: 700; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+
+  .fig-sel {
+    padding: 8px 12px; border: 1px solid var(--hc-border); border-radius: 8px;
+    background: white; font-size: 12.5px; font-family: inherit; color: var(--hc-text); cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .fig-sel::after { content: '▾'; opacity: 0.5; font-size: 9px; margin-left: 2px; }
+  .fig-search {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 12px; border: 1px solid var(--hc-border); border-radius: 8px;
+    background: white; flex: 1; max-width: 320px;
+  }
+  .fig-search input { border: 0; outline: none; flex: 1; font-family: inherit; font-size: 12.5px; background: transparent; }
+
+  .pill { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+  .pill.new { background: var(--hc-green-soft); color: #166534; }
+  .pill.review { background: var(--hc-blue-soft); color: #1E40AF; }
+  .pill.passed { background: var(--hc-pink-soft); color: #9D174D; }
+  .pill.warn { background: #FEF3C7; color: #92400E; }
+  .pill.gray { background: var(--hc-bg-active); color: var(--hc-text); }
+
+  /* ============================================================
+     HC 홈 (Figma 시안)
+     ============================================================ */
+  .fig-unread-banner {
+    background: var(--hc-blue-bg); border: 1px solid #BFDBFE; border-radius: 10px;
+    padding: 14px 18px; margin-bottom: 26px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .fig-unread-banner .info-icon {
+    width: 22px; height: 22px; background: var(--hc-blue); color: white;
+    border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; flex-shrink: 0;
+  }
+  .fig-unread-banner .text { flex: 1; font-size: 13.5px; color: var(--hc-text); }
+  .fig-unread-banner .text .num { color: var(--hc-blue); font-weight: 800; }
+  .fig-unread-banner button {
+    background: white; border: 1px solid var(--hc-border); color: var(--hc-text-strong);
+    padding: 8px 14px; border-radius: 6px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; font-family: inherit;
+  }
+  .fig-card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .fig-card-head h3 { margin: 0; font-size: 14px; font-weight: 700; color: var(--hc-text-strong); display: flex; align-items: center; gap: 6px; }
+  .fig-card-head h3 .badge-n { color: var(--hc-blue); font-weight: 800; font-size: 13px; }
+
+  .fig-cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .fig-cal-head .month { font-size: 13px; color: var(--hc-text-strong); font-weight: 700; }
+  .fig-cal-head .nav { display: flex; align-items: center; gap: 8px; color: var(--hc-text-muted); font-size: 11px; cursor: pointer; }
+  .fig-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 12px; }
+  .fig-cal-grid .dow { color: var(--hc-text-muted); padding: 6px 0; font-weight: 500; }
+  .fig-cal-grid .dow.sun { color: #DC2626; }
+  .fig-cal-grid .dow.sat { color: var(--hc-blue); }
+  .fig-cal-grid .day { padding: 8px 0; color: var(--hc-text); font-weight: 500; position: relative; }
+  .fig-cal-grid .day .today { background: #EFF6FF; color: #1D4ED8; font-weight: 800; border-radius: 50%; width: 28px; height: 28px; margin: 0 auto; display: inline-flex; align-items: center; justify-content: center; }
+  .fig-cal-grid .day.has-event { color: #DC2626; font-weight: 700; }
+  .fig-cal-grid .day.has-event::after { content: ''; position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); width: 4px; height: 4px; background: #DC2626; border-radius: 50%; }
+
+  .fig-schedule-list { margin-top: 14px; border-top: 1px solid var(--hc-border); padding-top: 14px; }
+  .fig-schedule { padding: 10px 0; border-bottom: 1px solid var(--hc-border-soft); font-size: 12.5px; }
+  .fig-schedule:last-child { border-bottom: 0; }
+  .fig-schedule .name { color: var(--hc-text-strong); font-weight: 700; margin-bottom: 4px; }
+  .fig-schedule .meta { display: flex; align-items: center; gap: 10px; color: var(--hc-text-muted); font-size: 12px; }
+
+  .fig-job-row { padding: 14px 0; border-bottom: 1px solid var(--hc-border-soft); }
+  .fig-job-row:last-child { border-bottom: 0; padding-bottom: 0; }
+  .fig-job-row .title { font-size: 13.5px; color: var(--hc-text-strong); font-weight: 600; margin-bottom: 6px; }
+  .fig-job-row .meta { display: flex; align-items: center; gap: 8px; color: var(--hc-text-muted); font-size: 11.5px; flex-wrap: wrap; }
+  .fig-job-row .meta .sep { opacity: 0.4; }
+  .fig-job-row .smart {
+    margin-top: 8px; background: var(--hc-bg-soft); border-radius: 6px;
+    padding: 6px 10px; font-size: 11.5px; color: var(--hc-text);
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .fig-job-row .smart .ic { color: var(--hc-purple); }
+  .fig-job-row .stats-inline { display: flex; align-items: center; gap: 18px; margin-top: 12px; font-size: 11.5px; color: var(--hc-text-muted); }
+  .fig-job-row .stats-inline .stat { text-align: center; }
+  .fig-job-row .stats-inline .stat .num { color: var(--hc-blue); font-weight: 800; font-size: 14px; display: block; }
+
+  /* ============================================================
+     HC 공고 관리 (실제 HC UI 그대로)
+     ============================================================ */
+  .hc-list-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .hc-list-head h1 { margin: 0; font-size: 24px; font-weight: 800; color: var(--hc-text-strong); }
+
+  .hc-list-tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--hc-border); margin-bottom: 16px; }
+  .hc-list-tab { padding: 10px 0; cursor: pointer; color: var(--hc-text-muted); font-size: 14px; font-weight: 500; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .hc-list-tab.active { color: var(--hc-text-strong); font-weight: 700; border-bottom-color: var(--hc-text-strong); }
+
+  .hc-toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; color: var(--hc-text-muted); font-size: 13px; flex-wrap: wrap; }
+  .hc-toolbar .total b { color: var(--hc-text-strong); font-weight: 700; }
+
+  .hc-job-card {
+    background: white; border: 1px solid var(--hc-border); border-radius: 10px;
+    padding: 18px 22px; margin-bottom: 10px; position: relative;
+    display: grid; grid-template-columns: 1fr 380px; gap: 24px; align-items: center;
+  }
+  .hc-job-card .left {}
+  .hc-job-card .top-meta {
+    font-size: 12px; color: var(--hc-text-muted);
+    display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;
+  }
+  .hc-job-card .top-meta .sep { opacity: 0.4; }
+  .hc-job-card .top-meta .pill-status { padding: 2px 8px; font-size: 11px; }
+  .hc-job-card .title {
+    font-size: 15px; color: var(--hc-text-strong); font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .hc-job-card .skills { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px; }
+  .hc-job-card .skill {
+    background: var(--hc-bg-active); color: var(--hc-text);
+    padding: 3px 8px; border-radius: 4px; font-size: 11px;
+  }
+  .hc-job-card .upgrade-link {
+    font-size: 12px; color: var(--hc-text-muted);
+  }
+  .hc-job-card .upgrade-link a { color: var(--hc-blue); cursor: pointer; }
+  .hc-job-card .right-area {
+    display: flex; align-items: center; gap: 18px; justify-content: flex-end;
+  }
+  .hc-job-card .right-area .stat { text-align: center; }
+  .hc-job-card .right-area .stat .l { font-size: 11px; color: var(--hc-text-muted); }
+  .hc-job-card .right-area .stat .v { font-size: 18px; color: var(--hc-blue); font-weight: 800; }
+  .hc-job-card .actions {
+    position: absolute; bottom: 14px; right: 22px;
+    display: flex; gap: 14px; font-size: 12.5px; color: var(--hc-text-muted);
+  }
+  .hc-job-card .actions span { cursor: pointer; }
+  .hc-job-card .actions span:hover { color: var(--hc-text-strong); }
+  .hc-job-card .info-msg {
+    position: absolute; top: 18px; right: 22px;
+    font-size: 11.5px; color: var(--hc-text-muted);
+  }
+  .hc-job-card .info-msg::before { content: 'i  '; opacity: 0.6; }
+
+  .hc-footer-notes {
+    margin-top: 24px; padding: 18px;
+    background: var(--hc-bg-soft); border-radius: 8px;
+    font-size: 12px; color: var(--hc-text-muted); line-height: 1.8;
+  }
+  .hc-footer-notes a { color: var(--hc-blue); cursor: pointer; }
+
+  /* ============================================================
+     HC 인재풀
+     ============================================================ */
+  .hc-pool-page { display: grid; grid-template-columns: 200px 1fr; min-height: calc(100vh - 165px); background: white; }
+  .hc-pool-side { background: white; padding: 26px 16px; border-right: 1px solid var(--hc-border); }
+  .hc-pool-side h2 { margin: 0 0 18px 0; font-size: 18px; font-weight: 800; color: var(--hc-text-strong); padding: 0 8px; }
+  .hc-pool-side ul { list-style: none; padding: 0; margin: 0; }
+  .hc-pool-side li { padding: 10px 14px; cursor: pointer; border-radius: 8px; font-size: 13.5px; color: var(--hc-text); margin-bottom: 2px; display: flex; align-items: center; gap: 8px; }
+  .hc-pool-side li.active { background: var(--hc-bg-active); font-weight: 700; color: var(--hc-text-strong); }
+  .hc-pool-side li.ext::after { content: '↗'; color: var(--hc-text-muted); margin-left: auto; }
+
+  .hc-pool-main { padding: 24px 32px; }
+  .hc-pool-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .hc-pool-head h1 { margin: 0; font-size: 22px; font-weight: 800; color: var(--hc-text-strong); }
+  .hc-pool-stat { font-size: 13px; color: var(--hc-text-muted); display: inline-flex; align-items: center; gap: 8px; }
+  .hc-pool-stat b { color: var(--hc-text-strong); font-weight: 700; }
+
+  .hc-pool-toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+  .hc-filter-chips { display: flex; gap: 6px; flex-wrap: wrap; padding-bottom: 14px; border-bottom: 1px solid var(--hc-border); margin-bottom: 18px; }
+  .hc-filter-chip {
+    padding: 6px 12px; border: 1px solid var(--hc-border); border-radius: 999px;
+    font-size: 12.5px; cursor: pointer; background: white; color: var(--hc-text);
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .hc-filter-chip::after { content: '⌄'; opacity: 0.5; }
+  .hc-filter-chip.add::after { content: ''; }
+
+  .hc-cand-row {
+    padding: 18px 0; border-bottom: 1px solid var(--hc-border);
+    display: grid; grid-template-columns: 56px 1fr auto; gap: 14px;
+  }
+  .hc-cand-row .pic {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: var(--hc-bg-active);
+    display: flex; align-items: center; justify-content: center; color: var(--hc-text-muted);
+    font-size: 20px;
+  }
+  .hc-cand-row .info .name {
+    font-weight: 700; color: var(--hc-text-strong); font-size: 14.5px;
+    display: inline; margin-right: 8px;
+  }
+  .hc-cand-row .info .meta { font-size: 12px; color: var(--hc-text-muted); display: inline; margin-right: 6px; }
+  .hc-cand-row .info .pill { font-size: 11px; padding: 2px 8px; vertical-align: 2px; }
+  .hc-cand-row .info .row {
+    display: flex; align-items: baseline; gap: 8px; margin-top: 6px;
+    font-size: 12.5px; color: var(--hc-text);
+  }
+  .hc-cand-row .info .row .t { color: var(--hc-text-muted); width: 40px; }
+  .hc-cand-row .info .skills {
+    display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px;
+  }
+  .hc-cand-row .info .skills .sk {
+    background: var(--hc-bg-active); color: var(--hc-text);
+    padding: 3px 8px; border-radius: 4px; font-size: 11px;
+  }
+  .hc-cand-row .info .skills .sk.b { background: var(--hc-blue-bg); color: var(--hc-blue); }
+
+  /* ============================================================
+     HC 결제 관리 (실제 HC UI 그대로)
+     ============================================================ */
+  .hc-pay-page { display: grid; grid-template-columns: 200px 1fr; min-height: calc(100vh - 165px); background: white; }
+  .hc-pay-side { background: white; padding: 26px 16px; border-right: 1px solid var(--hc-border); }
+  .hc-pay-side h2 { margin: 0 0 18px 0; font-size: 18px; font-weight: 800; color: var(--hc-text-strong); padding: 0 8px; }
+  .hc-pay-side .group { margin-bottom: 18px; }
+  .hc-pay-side .group-title { font-size: 11px; color: var(--hc-text-muted); padding: 4px 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+  .hc-pay-side ul { list-style: none; padding: 0; margin: 0; }
+  .hc-pay-side li { padding: 10px 14px; cursor: pointer; border-radius: 8px; font-size: 13.5px; color: var(--hc-text); }
+  .hc-pay-side li.active { background: var(--hc-bg-active); font-weight: 700; color: var(--hc-text-strong); }
+
+  .hc-pay-main { padding: 24px 32px; }
+  .hc-pay-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .hc-pay-head h1 { margin: 0; font-size: 22px; font-weight: 800; color: var(--hc-text-strong); }
+
+  .hc-pay-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+  .hc-pay-stat {
+    background: white; border: 1px solid var(--hc-border); border-radius: 10px;
+    padding: 18px 22px;
+  }
+  .hc-pay-stat .l { font-size: 13px; color: var(--hc-text); font-weight: 600; }
+  .hc-pay-stat .v { font-size: 26px; color: var(--hc-text-strong); font-weight: 800; margin-top: 6px; }
+  .hc-pay-stat.highlight { background: linear-gradient(135deg, #EFF6FF 0%, #FFFFFF 100%); border-color: #BFDBFE; }
+  .hc-pay-stat.highlight .v { color: var(--hc-blue); }
+
+  .hc-pay-tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--hc-border); margin-bottom: 14px; }
+  .hc-pay-tab { padding: 10px 0; color: var(--hc-text-muted); font-size: 14px; cursor: pointer; }
+  .hc-pay-tab.active { color: var(--hc-text-strong); font-weight: 700; border-bottom: 2px solid var(--hc-text-strong); margin-bottom: -1px; }
+
+  .hc-pay-subbar { display: flex; align-items: center; justify-content: space-between; margin: 14px 0; }
+  .hc-pay-subtabs { display: flex; gap: 4px; }
+  .hc-pay-subtab { padding: 6px 12px; border-radius: 999px; cursor: pointer; font-size: 12px; color: var(--hc-text-muted); }
+  .hc-pay-subtab.active { background: var(--hc-bg-active); color: var(--hc-text-strong); font-weight: 600; }
+
+  .hc-pay-table { width: 100%; border-collapse: separate; border-spacing: 0; background: white; border: 1px solid var(--hc-border); border-radius: 10px; overflow: hidden; font-size: 13px; }
+  .hc-pay-table th, .hc-pay-table td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--hc-border); }
+  .hc-pay-table tr:last-child td { border-bottom: 0; }
+  .hc-pay-table th { background: var(--hc-bg-soft); font-weight: 600; font-size: 12.5px; color: var(--hc-text-strong); }
+  .hc-pay-table .amt { text-align: right; font-weight: 700; }
+  .hc-pay-table .amt.minus { color: var(--hc-text); }
+  .hc-pay-table .amt.plus { color: var(--hc-blue); }
+
+  /* ============================================================
+     HC 지원자 관리 (Figma 시안)
+     ============================================================ */
+  .fig-app-page { background: white; }
+  .kanban-board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 0 4px; }
+  .kanban-col { background: var(--hc-bg-soft); border-radius: 12px; padding: 16px; min-height: 480px; }
+  .kanban-col-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .kanban-col-head .label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--hc-text-strong); padding: 4px 10px; border-radius: 999px; }
+  .kanban-col-head .label .dot { width: 6px; height: 6px; border-radius: 50%; }
+  .kanban-col-head .label.stage-receive { background: #FCE7F3; color: #9D174D; }
+  .kanban-col-head .label.stage-receive .dot { background: #EC4899; }
+  .kanban-col-head .label.stage-int1 { background: #FCE7F3; color: #9D174D; }
+  .kanban-col-head .label.stage-int1 .dot { background: #EC4899; }
+  .kanban-col-head .label.stage-int2 { background: #EDE9FE; color: #5B21B6; }
+  .kanban-col-head .label.stage-int2 .dot { background: #7C3AED; }
+  .kanban-col-head .label.stage-passed { background: #DCFCE7; color: #166534; }
+  .kanban-col-head .label.stage-passed .dot { background: #16A34A; }
+  .kanban-col-head .count { font-size: 13px; color: var(--hc-text); font-weight: 700; }
+  .kanban-col-head .checkbox { width: 16px; height: 16px; border: 1px solid var(--hc-border); border-radius: 3px; }
+  .kanban-card { background: white; border: 1px solid var(--hc-border); border-radius: 10px; padding: 14px; margin-bottom: 10px; }
+  .kanban-card .top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .kanban-card .name { font-size: 14px; font-weight: 700; color: var(--hc-text-strong); }
+  .kanban-card .star { font-size: 13px; color: #D1D5DB; cursor: pointer; }
+  .kanban-card .pill-tag { font-size: 10.5px; padding: 2px 7px; border-radius: 4px; font-weight: 600; }
+  .kanban-card .pill-tag.fail { background: #FEE2E2; color: #991B1B; }
+  .kanban-card .pill-tag.elapsed { background: var(--hc-bg-active); color: var(--hc-text-muted); }
+  .kanban-card .meta-line { font-size: 12px; color: var(--hc-text); margin-bottom: 4px; }
+  .kanban-card .duplicate { color: var(--hc-orange); font-size: 11.5px; font-weight: 600; margin-top: 4px; }
+  .kanban-card .schedule { display: flex; justify-content: space-between; padding-top: 10px; margin-top: 10px; border-top: 1px solid var(--hc-border-soft); font-size: 11.5px; color: var(--hc-text-muted); }
+  .kanban-card .checkbox { position: absolute; top: 14px; right: 14px; width: 16px; height: 16px; border: 1px solid var(--hc-border); border-radius: 3px; }
+  .kanban-card { position: relative; }
+  .fig-app-layout {
+    display: grid; grid-template-columns: 220px 1fr;
+    min-height: calc(100vh - 165px);
+  }
+  .fig-app-side { background: white; padding: 26px 16px; border-right: 1px solid var(--hc-border); }
+  .fig-app-side h2 { margin: 0 0 18px 0; font-size: 18px; font-weight: 800; color: var(--hc-text-strong); padding: 0 8px; }
+  .fig-app-side ul { list-style: none; padding: 0; margin: 0; }
+  .fig-app-side li { padding: 10px 14px; cursor: pointer; border-radius: 8px; font-size: 13.5px; color: var(--hc-text); margin-bottom: 2px; display: flex; align-items: center; gap: 8px; }
+  .fig-app-side li.active { background: var(--hc-bg-active); font-weight: 700; color: var(--hc-text-strong); }
+  .fig-app-main { padding: 28px 32px; }
+
+  .fig-app-jobhead { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; flex-wrap: wrap; }
+  .fig-app-jobhead .title { margin: 0; font-size: 18px; font-weight: 800; color: var(--hc-text-strong); display: flex; align-items: center; gap: 8px; }
+  .fig-app-jobhead .right-tools { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+  .fig-app-stages {
+    display: flex; align-items: center; gap: 4px;
+    background: var(--hc-bg-soft); border-radius: 12px; padding: 6px;
+    margin-bottom: 22px;
+  }
+  .fig-app-stage {
+    padding: 10px 18px; cursor: pointer; font-size: 13.5px;
+    color: var(--hc-text-muted); border-radius: 8px; font-weight: 600;
+    flex: 1; text-align: center;
+  }
+  .fig-app-stage.active { background: white; color: var(--hc-text-strong); box-shadow: 0 1px 3px rgba(0,0,0,0.08); font-weight: 800; }
+  .fig-app-stage .count { color: var(--hc-blue); font-weight: 800; margin-left: 4px; }
+  .fig-app-stage.active .count { color: var(--hc-text-strong); }
+  .fig-app-stage .count.zero { color: var(--hc-text-muted); }
+
+  .fig-app-filter { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+  .view-toggles { display: inline-flex; border: 1px solid var(--hc-border); border-radius: 8px; overflow: hidden; }
+  .view-toggles button {
+    width: 36px; height: 36px; border: 0; background: white;
+    cursor: pointer; color: var(--hc-text-muted); font-size: 13px;
+  }
+  .view-toggles button.active { background: var(--hc-bg-active); color: var(--hc-text-strong); }
+
+  .fig-bulk { display: flex; align-items: center; gap: 10px; padding: 14px 18px; background: var(--hc-bg-soft); border-radius: 10px; margin-bottom: 14px; font-size: 13px; color: var(--hc-text-muted); }
+  .fig-bulk .right { margin-left: auto; display: inline-flex; gap: 8px; }
+
+  .fig-app-list {
+    border: 1px solid var(--hc-border); border-radius: 12px; overflow: hidden;
+    background: white;
+  }
+  .fig-app-row {
+    display: grid;
+    grid-template-columns: 36px 1fr 200px 100px 120px 80px 60px;
+    gap: 16px; padding: 18px 22px;
+    border-bottom: 1px solid var(--hc-border); align-items: center;
+  }
+  .fig-app-row:last-child { border-bottom: 0; }
+  .fig-app-row:hover { background: var(--hc-bg-soft); }
+  .fig-app-row.head {
+    background: var(--hc-bg-soft); font-size: 12px; font-weight: 700;
+    color: var(--hc-text-strong); padding: 12px 22px;
+  }
+  .fig-app-row.head:hover { background: var(--hc-bg-soft); }
+  .fig-app-row .applicant { display: flex; align-items: center; gap: 12px; }
+  .fig-app-row .avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: linear-gradient(135deg, #93C5FD, #6366F1);
+    color: white; display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px;
+  }
+  .fig-app-row .avatar.b { background: linear-gradient(135deg, #FCA5A5, #F472B6); }
+  .fig-app-row .avatar.c { background: linear-gradient(135deg, #FDE68A, #F59E0B); }
+  .fig-app-row .avatar.d { background: linear-gradient(135deg, #6EE7B7, #10B981); }
+  .fig-app-row .avatar.e { background: linear-gradient(135deg, #A5B4FC, #8B5CF6); }
+  .fig-app-row .name { font-weight: 700; color: var(--hc-text-strong); font-size: 14px; }
+  .fig-app-row .sub { color: var(--hc-text-muted); font-size: 12px; margin-top: 2px; }
+  .fig-app-row .career { color: var(--hc-text); font-size: 13px; }
+  .fig-app-row .career-sub { color: var(--hc-text-muted); font-size: 11.5px; margin-top: 2px; }
+  .fig-app-row .resume-link { color: var(--hc-blue); font-size: 13px; text-decoration: none; }
+  .fig-app-row .star { color: var(--hc-text-muted); cursor: pointer; font-size: 16px; }
+  .fig-app-row .star.on { color: #F59E0B; }
+  .fig-app-row .more { color: var(--hc-text-muted); font-size: 18px; cursor: pointer; text-align: right; }
+
+  /* ============================================================
+     HC 디자인 시스템 적용 — 인재관리/원픽/헤드헌팅/기업라운지
+     (JK 콘텐츠를 HC 룩앤필로 리스킨)
+     ============================================================ */
+  .reskin-page { padding-bottom: 60px; }
+  .reskin-page .hc-shell { padding-top: 24px; }
+  .reskin-h1 { font-size: 24px; font-weight: 800; color: var(--hc-text-strong); margin: 0 0 8px 0; }
+  .reskin-sub { color: var(--hc-text-muted); margin: 0 0 22px 0; font-size: 13px; }
+
+  /* 인재관리 */
+  .reskin-talent { display: grid; grid-template-columns: 220px 1fr; gap: 24px; }
+  .reskin-talent-side { background: white; border: 1px solid var(--hc-border); border-radius: 12px; padding: 22px; height: fit-content; }
+  .reskin-talent-side h3 { margin: 0 0 14px 0; font-size: 14px; color: var(--hc-text-strong); font-weight: 700; }
+  .reskin-talent-side ul { list-style: none; padding: 0; margin: 0; }
+  .reskin-talent-side li { padding: 9px 12px; cursor: pointer; font-size: 13px; color: var(--hc-text); margin-bottom: 2px; border-radius: 6px; }
+  .reskin-talent-side li.active { background: var(--hc-bg-active); color: var(--hc-text-strong); font-weight: 700; }
+  .reskin-talent-side .promo {
+    margin-top: 18px; padding: 16px; background: var(--hc-bg-soft); border-radius: 8px;
+    text-align: center; font-size: 12px; color: var(--hc-text);
+  }
+  .reskin-talent-side .promo b { display: block; color: var(--hc-text-strong); margin-bottom: 4px; }
+  .reskin-talent-main {}
+
+  .reskin-headline {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .reskin-headline h2 { margin: 0; font-size: 18px; font-weight: 800; color: var(--hc-text-strong); }
+
+  .reskin-list-tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--hc-border); margin-bottom: 18px; }
+  .reskin-list-tab { padding: 10px 0; cursor: pointer; color: var(--hc-text-muted); font-size: 14px; font-weight: 500; }
+  .reskin-list-tab.active { color: var(--hc-text-strong); font-weight: 700; border-bottom: 2px solid var(--hc-text-strong); margin-bottom: -1px; }
+
+  .reskin-empty {
+    background: white; border: 1px solid var(--hc-border); border-radius: 12px;
+    padding: 80px 20px; text-align: center; color: var(--hc-text-muted);
+  }
+  .reskin-empty .icon {
+    width: 60px; height: 60px; border-radius: 16px; background: var(--hc-bg-soft);
+    margin: 0 auto 14px auto; display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+  }
+  .reskin-empty h4 { color: var(--hc-text-strong); font-size: 15px; margin: 0 0 6px 0; font-weight: 700; }
+  .reskin-empty p { margin: 0 0 16px 0; font-size: 13px; }
+
+  /* 원픽 */
+  .reskin-onepick-hero {
+    background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);
+    border-radius: 16px; padding: 48px 56px;
+    margin-bottom: 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    overflow: hidden;
+  }
+  .reskin-onepick-hero h1 { margin: 0 0 12px 0; font-size: 32px; font-weight: 800; color: var(--hc-text-strong); letter-spacing: -0.5px; }
+  .reskin-onepick-hero p { margin: 0 0 20px 0; font-size: 15px; color: var(--hc-text); }
+  .reskin-onepick-hero .badge {
+    display: inline-block; background: white;
+    padding: 6px 14px; border-radius: 999px; font-size: 12px;
+    font-weight: 700; color: var(--hc-blue); margin-bottom: 18px;
+  }
+  .reskin-onepick-hero .vis {
+    width: 240px; height: 200px; background: white; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--hc-onepick-green, #00C73C);
+    font-size: 64px; font-weight: 800;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+  }
+  .reskin-onepick-feats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+  .reskin-onepick-feats .feat {
+    background: white; border: 1px solid var(--hc-border); border-radius: 12px;
+    padding: 28px; text-align: center;
+  }
+  .reskin-onepick-feats .feat .ic { font-size: 36px; margin-bottom: 14px; }
+  .reskin-onepick-feats .feat h4 { margin: 0 0 6px 0; font-size: 15px; font-weight: 700; color: var(--hc-text-strong); }
+  .reskin-onepick-feats .feat p { margin: 0; font-size: 12.5px; color: var(--hc-text-muted); }
+
+  /* 헤드헌팅 */
+  .reskin-hh-banner {
+    background: linear-gradient(135deg, #1F2937 0%, #374151 100%);
+    border-radius: 12px; padding: 28px 32px; color: white;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .reskin-hh-banner .small { opacity: 0.7; font-size: 13px; }
+  .reskin-hh-banner .big { font-size: 22px; font-weight: 800; margin: 6px 0; }
+  .reskin-hh-banner .accent { color: #FBBF24; }
+  .reskin-hh-banner .cta { background: white; color: var(--hc-text-strong); padding: 12px 22px; border-radius: 8px; cursor: pointer; font-weight: 700; }
+
+  .reskin-hh-process {
+    background: white; border: 1px solid var(--hc-border); border-radius: 12px; padding: 28px;
+  }
+  .reskin-hh-process h3 { margin: 0 0 22px 0; font-size: 16px; color: var(--hc-text-strong); font-weight: 700; }
+  .reskin-hh-steps {
+    display: grid; grid-template-columns: 1fr 16px 1fr 16px 1fr 16px 1fr 16px 1fr;
+    gap: 8px; align-items: center;
+  }
+  .reskin-hh-step { text-align: center; padding: 14px 8px; background: var(--hc-bg-soft); border-radius: 12px; }
+  .reskin-hh-step .ic {
+    width: 56px; height: 56px; background: white; border-radius: 50%;
+    margin: 0 auto 10px auto; display: flex; align-items: center; justify-content: center;
+    font-size: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  .reskin-hh-step .label { font-size: 11px; color: var(--hc-text-muted); }
+  .reskin-hh-step .b { font-size: 13px; color: var(--hc-text-strong); font-weight: 700; }
+  .reskin-hh-arrow { color: var(--hc-text-light); font-size: 16px; text-align: center; }
+  .reskin-hh-cta { display: block; margin: 24px auto 0 auto; padding: 14px 28px; background: var(--hc-cta); color: white; border: 0; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+
+  /* 기업라운지 */
+  .reskin-lounge { display: grid; grid-template-columns: 220px 1fr; gap: 24px; }
+  .reskin-lounge-side { background: white; border: 1px solid var(--hc-border); border-radius: 12px; padding: 22px; height: fit-content; }
+  .reskin-lounge-side ul { list-style: none; padding: 0; margin: 0; }
+  .reskin-lounge-side li { padding: 9px 12px; cursor: pointer; font-size: 13px; color: var(--hc-text); border-radius: 6px; margin-bottom: 2px; display: flex; align-items: center; }
+  .reskin-lounge-side li.active { background: var(--hc-bg-active); color: var(--hc-text-strong); font-weight: 700; }
+  .reskin-lounge-side .new-tag { background: #DC2626; color: white; font-size: 9px; padding: 1px 4px; border-radius: 2px; margin-left: auto; font-weight: 700; }
+
+  .reskin-lounge-main {}
+  .reskin-lounge-chips { display: flex; gap: 6px; margin-bottom: 18px; flex-wrap: wrap; }
+  .reskin-lounge-chips .chip {
+    padding: 6px 14px; border-radius: 999px; background: white;
+    border: 1px solid var(--hc-border); color: var(--hc-text);
+    font-size: 12.5px; cursor: pointer;
+  }
+  .reskin-lounge-chips .chip.on { background: var(--hc-cta); color: white; border-color: var(--hc-cta); }
+
+  .reskin-lounge-card {
+    display: grid; grid-template-columns: 160px 1fr; gap: 18px;
+    padding: 20px 0; border-bottom: 1px solid var(--hc-border);
+  }
+  .reskin-lounge-card:last-child { border-bottom: 0; }
+  .reskin-lounge-card .thumb {
+    width: 160px; height: 100px; border-radius: 10px;
+    color: white; display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; padding: 0 12px; text-align: center;
+    background: linear-gradient(135deg, #1F2937, #374151);
+  }
+  .reskin-lounge-card .thumb.b { background: linear-gradient(135deg, #B91C1C, #DC2626); }
+  .reskin-lounge-card .thumb.c { background: linear-gradient(135deg, #047857, #10B981); }
+  .reskin-lounge-card .info h4 { margin: 0 0 6px 0; font-size: 15px; color: var(--hc-text-strong); font-weight: 700; }
+  .reskin-lounge-card .info p { margin: 0 0 8px 0; font-size: 12.5px; color: var(--hc-text-muted); line-height: 1.55; }
+  .reskin-lounge-card .info .by { font-size: 11.5px; color: var(--hc-text-muted); display: flex; align-items: center; gap: 8px; }
+  .reskin-lounge-card .info .by .blue { color: var(--hc-blue); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- ============== JK 셸 (헤더 + GNB) ============== -->
+<header class="jk-header">
+  <div class="jk-logo">JOBKOREA</div>
+  <div class="jk-header-right">
+    <span class="has-arrow">서비스점검</span>
+    <span class="has-arrow">인증</span>
+    <span>고객센터</span>
+    <span>로그아웃</span>
+  </div>
+</header>
+<div class="jk-gnb-row">
+  <span class="jk-gnb-burger">≡</span>
+  <nav class="jk-gnb">
+    <div class="jk-gnb-item active" data-menu="home">홈</div>
+    <div class="jk-gnb-item" data-menu="job-new">공고 관리</div>
+    <div class="jk-gnb-item" data-menu="applicants">지원자 관리</div>
+    <div class="jk-gnb-item" data-menu="search">인재검색</div>
+    <div class="jk-gnb-item" data-menu="talent">인재관리</div>
+    <div class="jk-gnb-item" data-menu="onepick">원픽<span class="jk-gnb-badge-purple">인재추천의 시작</span></div>
+    <div class="jk-gnb-item" data-menu="headhunt">헤드헌팅 의뢰</div>
+    <div class="jk-gnb-item" data-menu="lounge">기업라운지</div>
+  </nav>
+  <div class="jk-gnb-right">
+    <span class="menu-link" data-menu="payment">유료 이용내역</span>
+    <span>서비스 상품안내<span class="sale">SALE</span></span>
+  </div>
+</div>
+<div class="jk-notice"><b>공지</b>2026년 5월 1일 노동절 고객센터 미운영 안내</div>
+
+<!-- ============== JK Body — 메뉴별 페이지 ============== -->
+<div class="jk-body">
+
+  <!-- ============== 1. 홈 (Staging HC 콘텐츠 — v5 디자인 시스템 HTML) ============== -->
+  <div class="jk-page active" data-page="home">
+    <div class="hc-shell">
+      <div class="fig-ws-row">
+        <div class="fig-ws-selector">
+          <span class="fig-ws-logo">W</span>
+          <span>워크스피어(유)</span>
+        </div>
+      </div>
+
+      <div class="fig-ta-banner">
+        <div class="text">
+          <span class="ai-icon">✨</span>
+          <span><b>Talent Agent</b> OPEN!</span>
+        </div>
+        <div class="cta">당신이 원하는 인재, AI가 찾아드려요! →</div>
+      </div>
+
+      <div class="fig-greet">
+        <h1>안녕하세요, 정우람님 <span class="fig-master-tag">마스터</span></h1>
+        <div class="fig-greet-stats">
+          <div class="fig-greet-stat">📩 지원자 연락 <b>1</b></div>
+          <div class="fig-greet-stat">👤 포지션 제안 수락 <b>0</b></div>
+        </div>
+      </div>
+
+      <div class="fig-unread-banner">
+        <span class="info-icon">i</span>
+        <div class="text">미열람 지원자 <span class="num">2명</span>! 빠른 응답으로 채용률을 높이세요.</div>
+        <button>지금 확인하기</button>
+      </div>
+
+      <div class="fig-section-head">
+        <h2>내 채용 관리 현황</h2>
+        <button class="fig-cta-black" onclick="openJobCreateModal()">+ 공고 작성하기</button>
+      </div>
+
+      <div class="fig-cards-row">
+        <div class="fig-card">
+          <div class="fig-card-head"><h3>일정 <span class="badge-n">0</span> ›</h3></div>
+          <div class="fig-cal-head">
+            <span class="month">2026년 05월</span>
+            <span class="nav">‹ 오늘 ›</span>
+          </div>
+          <div class="fig-cal-grid">
+            <div class="dow sun">일</div><div class="dow">월</div><div class="dow">화</div><div class="dow">수</div><div class="dow">목</div><div class="dow">금</div><div class="dow sat">토</div>
+            <div class="day sun" style="color:#DC2626;">3</div><div class="day">4</div><div class="day"><span class="today">5</span></div><div class="day">6</div><div class="day">7</div><div class="day">8</div><div class="day sat" style="color:var(--hc-blue);">9</div>
+          </div>
+          <div class="fig-schedule-list" style="text-align: center; color: var(--hc-text-muted); font-size: 12.5px; padding: 30px 0; border-top: 1px solid var(--hc-border);">
+            일정이 없습니다
+          </div>
+        </div>
+        <div class="fig-card">
+          <div class="fig-card-head">
+            <h3>공고 현황 ›</h3>
+            <div class="fig-tabs"><div class="fig-tab active">진행중</div><div class="fig-tab">대기중</div></div>
+          </div>
+          <div class="fig-job-row">
+            <div class="title">[HC] 스마트픽 테스트 공고 (상품 중단)</div>
+            <div class="meta"><span>등록자 정우람</span><span class="sep">·</span><span>26.04.24 ~ 26.05.28</span><span class="sep">·</span><span>26.04.29 등록</span></div>
+            <div class="stats-inline">
+              <div class="stat"><span class="num">0</span> 미열람</div>
+              <div class="stat"><span class="num">0</span> 미심사</div>
+              <div class="stat"><span class="num">0</span> 최종합격</div>
+            </div>
+          </div>
+          <div class="fig-job-row">
+            <div class="title">[테스트] 개발자 노콘텐츠</div>
+            <div class="meta"><span>등록자 정우람</span><span class="sep">·</span><span>상시채용</span><span class="sep">·</span><span>26.04.28 등록</span></div>
+            <div class="stats-inline">
+              <div class="stat"><span class="num">0</span> 미열람</div>
+              <div class="stat"><span class="num">0</span> 미심사</div>
+              <div class="stat"><span class="num">0</span> 최종합격</div>
+            </div>
+          </div>
+          <div class="fig-job-row">
+            <div class="title">[HC] 지원자 확인용</div>
+            <div class="meta"><span>등록자 정우람</span><span class="sep">·</span><span>26.04.23 ~ 26.05.22</span><span class="sep">·</span><span>26.04.23 등록</span></div>
+            <div class="stats-inline">
+              <div class="stat"><span class="num">0</span> 미열람</div>
+              <div class="stat"><span class="num">1</span> 미심사</div>
+              <div class="stat"><span class="num">0</span> 최종합격</div>
+            </div>
+          </div>
+          <div class="fig-job-row">
+            <div class="title">[HC] 스마트픽 상품기간 제거 (스탠다드/이용중단)</div>
+            <div class="meta"><span>등록자 정우람</span><span class="sep">·</span><span>26.04.22 ~ 26.05.21</span><span class="sep">·</span><span>26.04.22 등록</span></div>
+            <div class="stats-inline">
+              <div class="stat"><span class="num">0</span> 미열람</div>
+              <div class="stat"><span class="num">0</span> 미심사</div>
+              <div class="stat"><span class="num">0</span> 최종합격</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fig-cards-row" style="margin-top: 16px;">
+        <div class="fig-card">
+          <div class="fig-card-head"><h3>주간 지원자 수</h3><span style="font-size:11.5px;color:var(--hc-text-muted);">2026.05.04 ~ 2026.05.10</span></div>
+          <div style="display: flex; align-items: baseline; gap: 8px; margin-top: 6px;">
+            <span style="font-size: 28px; font-weight: 800; color: var(--hc-blue);">0</span>
+            <span style="font-size: 13px; color: var(--hc-text);">명</span>
+            <span style="font-size: 12px; color: var(--hc-text-muted);">이번 주</span>
+            <span style="margin-left: auto; font-size: 12.5px; color: var(--hc-text);">+0.0% 전주 대비</span>
+          </div>
+        </div>
+        <div class="fig-card">
+          <div class="fig-card-head">
+            <h3>진행 중인 지원자</h3>
+            <div class="fig-tabs">
+              <div class="fig-tab active">미열람</div>
+              <div class="fig-tab">미심사</div>
+              <div class="fig-tab">면접 일정 조정</div>
+              <div class="fig-tab">면접 종료</div>
+            </div>
+          </div>
+          <div class="fig-job-row" style="display: flex; gap: 12px; align-items: flex-start;">
+            <div style="width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg,#A78BFA,#7C3AED); color:white; display:flex; align-items:center; justify-content:center; font-weight:700; flex-shrink:0;">김</div>
+            <div style="flex: 1;">
+              <div class="title" style="display: flex; align-items: center; gap: 8px;">
+                김철수 <span style="font-size:11px; color:var(--hc-text-muted); font-weight: 400;">(남, 30세)</span>
+                <span style="font-size:11px; padding:2px 8px; border-radius:4px; background:var(--hc-bg-active); color:var(--hc-text-muted); font-weight:500;">24일 경과</span>
+              </div>
+              <div class="meta" style="margin-top: 4px;"><span>경력 2년 10개월</span><span class="sep">·</span><span>회사명 비공개</span></div>
+              <div class="meta" style="margin-top: 2px; font-size: 11.5px;">[HC] 스마트픽 프리미엄 테스트 공고</div>
+            </div>
+          </div>
+          <div class="fig-job-row" style="display: flex; gap: 12px; align-items: flex-start;">
+            <div style="width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg,#FBA5C0,#EC4899); color:white; display:flex; align-items:center; justify-content:center; font-weight:700; flex-shrink:0;">황</div>
+            <div style="flex: 1;">
+              <div class="title" style="display: flex; align-items: center; gap: 8px;">
+                황지수 <span style="font-size:11px; color:var(--hc-text-muted); font-weight: 400;">(남, 45세)</span>
+                <span style="font-size:11px; padding:2px 8px; border-radius:4px; background:var(--hc-bg-active); color:var(--hc-text-muted); font-weight:500;">42일 경과</span>
+              </div>
+              <div class="meta" style="margin-top: 4px;"><span>경력 12년 1개월</span><span class="sep">·</span><span>잡코리아(유)</span></div>
+              <div class="meta" style="margin-top: 2px; font-size: 11.5px;">[MH] 프론트엔드 개발자 채용 공고</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="jk-page" data-page="home-old" style="display:none !important;">
+    <div class="hc-shell">
+      <div class="fig-ws-row">
+        <div class="fig-ws-selector">
+          <span class="fig-ws-logo">W</span>
+          <span>워크스피어(유)</span>
+        </div>
+        <div class="fig-bread-right">
+        </div>
+      </div>
+
+      <div class="fig-ta-banner">
+        <div class="text">
+          <span class="ai-icon">✨</span>
+          <span><b>Talent Agent</b> OPEN!</span>
+        </div>
+        <div class="cta">당신이 원하는 인재, AI가 찾아드려요! →</div>
+      </div>
+
+      <div class="fig-greet">
+        <h1>안녕하세요, 정우람님 <span class="fig-master-tag">마스터</span></h1>
+        <div class="fig-greet-stats">
+          <div class="fig-greet-stat">📩 지원자 연락 <b>1</b></div>
+          <div class="fig-greet-stat">👤 포지션 제안 수락 <b>0</b></div>
+        </div>
+      </div>
+
+      <div class="fig-unread-banner">
+        <span class="info-icon">i</span>
+        <div class="text">미열람 지원자 <span class="num">2명</span>! 빠른 응답으로 채용률을 높이세요.</div>
+        <button>지금 확인하기</button>
+      </div>
+
+      <div class="fig-section-head">
+        <h2>내 채용 관리 현황</h2>
+        <button class="fig-cta-black" onclick="openJobCreateModal()">+ 공고 작성하기</button>
+      </div>
+
+      <div class="fig-cards-row">
+        <div class="fig-card">
+          <div class="fig-card-head"><h3>일정 <span class="badge-n">0</span> ›</h3></div>
+          <div class="fig-cal-head">
+            <span class="month">2026년 05월</span>
+            <span class="nav">‹ 오늘 ›</span>
+          </div>
+          <div class="fig-cal-grid">
+            <div class="dow sun">일</div><div class="dow">월</div><div class="dow">화</div><div class="dow">수</div><div class="dow">목</div><div class="dow">금</div><div class="dow sat">토</div>
+            <div class="day sun" style="color:#DC2626;">3</div><div class="day">4</div><div class="day"><span class="today">5</span></div><div class="day">6</div><div class="day">7</div><div class="day">8</div><div class="day sat" style="color:var(--hc-blue);">9</div>
+          </div>
+          <div class="fig-schedule-list" style="text-align: center; color: var(--hc-text-muted); font-size: 12.5px; padding: 30px 0; border-top: 1px solid var(--hc-border);">
+            일정이 없습니다
+          </div>
+        </div>
+        <div class="fig-card">
+          <div class="fig-card-head">
+            <h3>공고 현황 ›</h3>
+            <div class="fig-tabs"><div class="fig-tab active">진행중</div><div class="fig-tab">대기중</div></div>
+          </div>
+          <div class="fig-job-row">
+            <div class="title">[HC] 스마트픽 테스트 공고 (상품 중단)</div>
+            <div class="meta"><span>등록자 정우람</span><span class="sep">·</span><span>26.04.24 ~ 26.05.28</span><span class="sep">·</span><span>26.04.29 등록</span></div>
+            <div class="stats-inline">
+              <div class="stat"><span class="num">0</span> 미열람</div>
+              <div class="stat"><span class="num">0</span> 미심사</div>
+              <div class="stat"><span class="num">0</span> 최종합격</div>
+            </div>
+          </div>
+          <div class="fig-job-row">
+            <div class="title">[테스트] 개발자 노콘텐츠</div>
+            <div class="meta"><span>등록자 정우람</span><span class="sep">·</span><span>상시채용</span><span class="sep">·</span><span>26.04.28 등록</span></div>
+            <div class="stats-inline">
+              <div class="stat"><span class="num">0</span> 미열람</div>
+              <div class="stat"><span class="num">0</span> 미심사</div>
+              <div class="stat"><span class="num">0</span> 최종합격</div>
+            </div>
+          </div>
+          <div class="fig-job-row">
+            <div class="title">[HC] 지원자 확인용</div>
+            <div class="meta"><span>등록자 정우람</span><span class="sep">·</span><span>26.04.23 ~ 26.05.22</span><span class="sep">·</span><span>26.04.23 등록</span></div>
+            <div class="stats-inline">
+              <div class="stat"><span class="num">0</span> 미열람</div>
+              <div class="stat"><span class="num">1</span> 미심사</div>
+              <div class="stat"><span class="num">0</span> 최종합격</div>
+            </div>
+          </div>
+          <div class="fig-job-row">
+            <div class="title">[HC] 스마트픽 상품기간 제거 (스탠다드/이용중단)</div>
+            <div class="meta"><span>등록자 정우람</span><span class="sep">·</span><span>26.04.22 ~ 26.05.21</span><span class="sep">·</span><span>26.04.22 등록</span></div>
+            <div class="stats-inline">
+              <div class="stat"><span class="num">0</span> 미열람</div>
+              <div class="stat"><span class="num">0</span> 미심사</div>
+              <div class="stat"><span class="num">0</span> 최종합격</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fig-cards-row" style="margin-top: 16px;">
+        <div class="fig-card">
+          <div class="fig-card-head"><h3>주간 지원자 수</h3><span style="font-size:11.5px;color:var(--hc-text-muted);">2026.05.04 ~ 2026.05.10</span></div>
+          <div style="display: flex; align-items: baseline; gap: 8px; margin-top: 6px;">
+            <span style="font-size: 28px; font-weight: 800; color: var(--hc-blue);">0</span>
+            <span style="font-size: 13px; color: var(--hc-text);">명</span>
+            <span style="font-size: 12px; color: var(--hc-text-muted);">이번 주</span>
+            <span style="margin-left: auto; font-size: 12.5px; color: var(--hc-text);">+0.0% 전주 대비</span>
+          </div>
+        </div>
+        <div class="fig-card">
+          <div class="fig-card-head">
+            <h3>진행 중인 지원자</h3>
+            <div class="fig-tabs">
+              <div class="fig-tab active">미열람</div>
+              <div class="fig-tab">미심사</div>
+              <div class="fig-tab">면접 일정 조정</div>
+              <div class="fig-tab">면접 종료</div>
+            </div>
+          </div>
+          <div class="fig-job-row" style="display: flex; gap: 12px; align-items: flex-start;">
+            <div style="width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg,#A78BFA,#7C3AED); color:white; display:flex; align-items:center; justify-content:center; font-weight:700; flex-shrink:0;">김</div>
+            <div style="flex: 1;">
+              <div class="title" style="display: flex; align-items: center; gap: 8px;">
+                김철수 <span style="font-size:11px; color:var(--hc-text-muted); font-weight: 400;">(남, 30세)</span>
+                <span style="font-size:11px; padding:2px 8px; border-radius:4px; background:var(--hc-bg-active); color:var(--hc-text-muted); font-weight:500;">24일 경과</span>
+              </div>
+              <div class="meta" style="margin-top: 4px;"><span>경력 2년 10개월</span><span class="sep">·</span><span>회사명 비공개</span></div>
+              <div class="meta" style="margin-top: 2px; font-size: 11.5px;">[HC] 스마트픽 프리미엄 테스트 공고</div>
+            </div>
+          </div>
+          <div class="fig-job-row" style="display: flex; gap: 12px; align-items: flex-start;">
+            <div style="width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg,#FBA5C0,#EC4899); color:white; display:flex; align-items:center; justify-content:center; font-weight:700; flex-shrink:0;">이</div>
+            <div style="flex: 1;">
+              <div class="title" style="display: flex; align-items: center; gap: 8px;">이지영</div>
+              <div class="meta" style="margin-top: 4px;"><span>경력 5년</span><span class="sep">·</span><span>(주) 토스</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fig-cards-row" style="margin-top: 16px; grid-template-columns: 1fr 1fr;">
+        <div class="fig-card">
+          <div class="fig-card-head"><h3>비즈머니</h3></div>
+          <div style="display: flex; align-items: baseline; gap: 6px;">
+            <span style="font-size: 26px; font-weight: 800; color: var(--hc-blue);">972,100</span>
+            <span style="font-size: 13px; color: var(--hc-text-muted);">원</span>
+          </div>
+          <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--hc-border-soft); font-size: 12.5px; color: var(--hc-text-muted); display: flex; justify-content: space-between;">
+            <span>충전금</span><span style="color: var(--hc-text-strong); font-weight: 700;">972,100원</span>
+          </div>
+          <div style="margin-top: 6px; font-size: 12.5px; color: var(--hc-text-muted); display: flex; justify-content: space-between;">
+            <span>무료 포인트</span><span style="color: var(--hc-text-strong); font-weight: 700;">0원</span>
+          </div>
+        </div>
+        <div class="fig-card">
+          <div class="fig-card-head"><h3>고객지원 센터</h3></div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 4px;">
+            <div>
+              <div style="font-size: 12.5px; font-weight: 700; color: var(--hc-text-strong); margin-bottom: 8px;">공지사항</div>
+              <div style="font-size: 11.5px; color: var(--hc-text-muted); line-height: 1.7;">하이어링 센터 (HiringCenter) 신규 오픈</div>
+            </div>
+            <div>
+              <div style="font-size: 12.5px; font-weight: 700; color: var(--hc-text-strong); margin-bottom: 8px;">FAQ</div>
+              <div style="font-size: 11.5px; color: var(--hc-text-muted); line-height: 1.7;">기업 인증은 어떻게 하나요?</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============== 2. 공고등록 → HC 공고관리 ============== -->
+  <div class="jk-page" data-page="job-new">
+    <div class="hc-shell">
+      <div class="hc-list-head">
+        <h1>공고 관리</h1>
+        <button class="fig-cta-black" onclick="openJobCreateModal()">+ 공고 작성하기</button>
+      </div>
+      <div class="hc-list-tabs">
+        <div class="hc-list-tab active">진행중 2</div>
+        <div class="hc-list-tab">대기중 1</div>
+        <div class="hc-list-tab">마감 5</div>
+        <div class="hc-list-tab">전체 8</div>
+      </div>
+      <div class="hc-toolbar">
+        <span class="total"><b>총 2건</b></span>
+        <button class="fig-sel">⇋ 정렬 : 최근순</button>
+        <button class="fig-sel">⇉ 필터 : 전체</button>
+        <label style="display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px;"><input type="checkbox"> 내 권한 공고</label>
+        <span style="margin-left: auto;"></span>
+        <button class="fig-sel">공고 제목</button>
+        <div class="fig-search">🔍 <input placeholder="공고 제목을 검색해주세요."></div>
+        <button class="fig-btn-ghost">⤓</button>
+      </div>
+
+      <div class="hc-job-card">
+        <div class="info-msg">홈페이지 지원 공고로 지원자를 확인할 수 없습니다.</div>
+        <div class="left">
+          <div class="top-meta">
+            <span style="color: var(--hc-cta); font-weight: 700;">J</span>
+            <span>공고 번호: 26000124</span>
+            <span class="sep">|</span>
+            <span>상시 채용</span>
+            <span class="sep">|</span>
+            <span>26.04.20 등록</span>
+            <span class="sep">|</span>
+            <span>조회수 1,243</span>
+            <span class="pill warn pill-status">대기중</span>
+          </div>
+          <div class="title">시니어 프로덕트 매니저 채용</div>
+          <div class="skills">
+            <span class="skill">PM</span>
+            <span class="skill">프로덕트</span>
+            <span class="skill">기획</span>
+            <span class="skill">기획자</span>
+            <span class="skill">+2</span>
+          </div>
+          <div class="upgrade-link">즉시 게재를 원하신다면 유료 상품을 사용해 보세요. <a>›</a></div>
+        </div>
+        <div class="right-area">
+          <div class="actions">
+            <span>보기</span>
+            <span>수정</span>
+            <span>간편 재등록</span>
+            <span>⋮</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hc-job-card">
+        <div class="left">
+          <div class="top-meta">
+            <span style="color: var(--hc-cta); font-weight: 700;">J</span>
+            <span>공고 번호: 26000089</span>
+            <span class="sep">|</span>
+            <span>상시 채용</span>
+            <span class="sep">|</span>
+            <span>26.04.10 등록</span>
+            <span class="sep">|</span>
+            <span>홈페이지 지원</span>
+          </div>
+          <div class="title">백엔드 개발자 (3년 이상)</div>
+          <div class="skills">
+            <span class="skill">백엔드</span>
+            <span class="skill">Java</span>
+            <span class="skill">Spring</span>
+          </div>
+          <div class="upgrade-link">즉시 게재를 원하신다면 유료 상품을 사용해 보세요. <a>›</a></div>
+        </div>
+        <div class="right-area">
+          <div class="stat"><div class="l">미열람</div><div class="v">5</div></div>
+          <div class="stat"><div class="l">미심사</div><div class="v">2</div></div>
+          <div class="stat"><div class="l">최종합격</div><div class="v">0</div></div>
+          <div class="actions">
+            <span>수정</span>
+            <span>복사</span>
+            <span>마감</span>
+            <span>⋮</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hc-footer-notes">
+        · 공고는 마감일로부터 1년간 확인할 수 있습니다. (지원자 정보는 공고 마감일 기준 90일 이내까지 열람 가능)<br>
+        · 무료 공고는 최대 5개까지 등록할 수 있으며, 초과 시 '대기중' 상태로 전환됩니다. (유료 서비스 이용 시 등록 제한 없음)<br>
+        · 잡코리아 게재 시 도급·대행·파견·연수생·위촉직·개인사업자 공고는 등록 시 '채용 대기중' 상태로 표시되며, 유료 이용 시 즉시 게재됩니다.<br>
+        · 알바몬 무료공고는 관리자 심사(최대 24시간) 후 게재되며, 심사 중에는 '채용 대기중'에서 확인할 수 있습니다.<br>
+        · 알바몬 게재 시 공고등록 제한 규정에 따라 사전동의 없이 삭제/마감할 수 있습니다. <a>공고등록제한규정보기</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============== 3. 지원자 관리 (Staging HC 칸반뷰 — v5 디자인 시스템 HTML) ============== -->
+  <div class="jk-page" data-page="applicants">
+    <div class="fig-app-page">
+      <div class="fig-app-layout">
+        <aside class="fig-app-side">
+          <h2>지원자 관리</h2>
+          <ul>
+            <li class="active"><span>📋</span>지원자 목록</li>
+            <li><span>📅</span>면접 캘린더</li>
+            <li><span>⛔</span>차단 내역</li>
+            <li><span>⚙</span>연락 설정</li>
+          </ul>
+        </aside>
+        <div class="fig-app-main">
+          <div class="fig-app-jobhead">
+            <h2 class="title">[HC] 지원자 확인용 <span style="opacity:.5;">▾</span></h2>
+            <span class="pill new">진행중</span>
+            <span style="font-size: 12px; color: var(--hc-text-muted);">26.04.23 등록</span>
+            <div class="right-tools">
+              <button class="fig-btn-ghost">↗ 공고 보기</button>
+            </div>
+          </div>
+          <div class="fig-app-filter">
+            <button class="fig-sel">이름</button>
+            <div class="fig-search">🔍 <input placeholder="검색어를 입력해 주세요"></div>
+            <button class="fig-sel">⊕ 필터</button>
+            <button class="fig-sel">⇅ 정렬 : 지원일 최신순</button>
+            <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px;"><input type="checkbox"> 스크랩한 지원자</label>
+            <button class="fig-btn-ghost" style="margin-left: auto;">⇄ 채용 단계 편집</button>
+            <div class="view-toggles">
+              <button class="active">▦</button>
+              <button>☰</button>
+            </div>
+          </div>
+          <div class="kanban-board" style="margin-top: 16px;">
+            <div class="kanban-col">
+              <div class="kanban-col-head">
+                <div class="label stage-receive"><span class="dot"></span>접수</div>
+                <span class="count">0명</span>
+              </div>
+            </div>
+            <div class="kanban-col">
+              <div class="kanban-col-head">
+                <div class="label stage-int1"><span class="dot"></span>1차 면접</div>
+                <span class="count">1명</span>
+              </div>
+              <div class="kanban-card">
+                <div class="checkbox"></div>
+                <div class="top">
+                  <span class="star">☆</span>
+                  <span class="name">최영규</span>
+                  <span class="pill-tag fail">불합격</span>
+                </div>
+                <div class="meta-line">신입 · 고등학교</div>
+                <div class="meta-line" style="color: var(--hc-text-muted);">부평고등학교 졸업</div>
+                <div class="schedule">
+                  <span>면접 일정</span>
+                  <span>04.23(목) 오후 9:15</span>
+                </div>
+              </div>
+            </div>
+            <div class="kanban-col">
+              <div class="kanban-col-head">
+                <div class="label stage-int2"><span class="dot"></span>2차 면접</div>
+                <span class="count">1명</span>
+              </div>
+              <div class="kanban-card">
+                <div class="checkbox"></div>
+                <div class="top">
+                  <span class="star">☆</span>
+                  <span class="name">김신입</span>
+                  <span class="pill-tag elapsed">11일 경과</span>
+                </div>
+                <div class="meta-line">신입</div>
+                <div class="meta-line" style="color: var(--hc-text-muted);">고등학교 미만</div>
+                <div class="duplicate">⚠ 중복 지원자</div>
+              </div>
+            </div>
+            <div class="kanban-col">
+              <div class="kanban-col-head">
+                <div class="label stage-passed"><span class="dot"></span>최종합격</div>
+                <span class="count">0명</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- ============== 4. 인재검색 → HC 인재풀 (v5 디자인 시스템 HTML) ============== -->
+  <div class="jk-page" data-page="search">
+    <div class="hc-pool-page">
+      <aside class="hc-pool-side">
+        <h2>인재풀</h2>
+        <ul>
+          <li class="active">인재 검색</li>
+          <li>포지션 제안 관리</li>
+          <li class="ext">Talent Agent</li>
+        </ul>
+      </aside>
+      <div class="hc-pool-main">
+        <div class="hc-pool-head">
+          <h1>인재 검색</h1>
+          <div style="display: inline-flex; align-items: center; gap: 12px;">
+            <span class="hc-pool-stat">📁 <b>0건</b> 보유</span>
+            <button class="fig-cta-black">포지션 제안 상품</button>
+          </div>
+        </div>
+        <div class="hc-pool-toolbar">
+          <button class="fig-sel">⇅ 정렬 : 업데이트일순</button>
+          <label style="display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px;"><input type="checkbox"> 포지션 제안한 인재 제외</label>
+          <span style="margin-left: auto;"></span>
+          <button class="fig-sel">통합 검색</button>
+          <div class="fig-search">🔍 <input placeholder="검색어를 입력해 주세요."></div>
+        </div>
+        <div class="hc-filter-chips">
+          <span class="hc-filter-chip">거주지</span>
+          <span class="hc-filter-chip">희망 근무지</span>
+          <span class="hc-filter-chip">직무</span>
+          <span class="hc-filter-chip">스킬</span>
+          <span class="hc-filter-chip">경력</span>
+          <span class="hc-filter-chip">나이</span>
+          <span class="hc-filter-chip">성별</span>
+          <span class="hc-filter-chip">학력</span>
+          <span class="hc-filter-chip">구직상태</span>
+          <span class="hc-filter-chip add">+ 조건추가</span>
+          <span style="margin-left: auto; font-size: 12.5px; color: var(--hc-text-muted); cursor: pointer;">검색조건 불러오기</span>
+        </div>
+        <div style="font-size: 12.5px; color: var(--hc-text-muted); margin-bottom: 8px;">총 1,501,262명</div>
+
+        <div class="hc-cand-row">
+          <div class="pic">👤</div>
+          <div class="info">
+            <span class="name">윤**</span>
+            <span class="meta">남, 1997년 (만 28세) · 경력 3년 2개월</span>
+            <span class="pill new">구직중</span>
+            <div class="row"><span class="t">경력</span> 회사명 비공개 · R&D 사업부, 주임/계장 · 3년 1개월 · 퇴사</div>
+            <div class="row"><span class="t">학력</span> 청주대학교 · 신재생에너지공학부 · 졸업</div>
+            <div class="row"><span class="t">희망</span> 경기, 충북 · 면접 후 결정</div>
+            <div class="skills">
+              <span class="sk b">전기·전자엔지니어</span><span class="sk b">PLC</span><span class="sk b">자동제어</span>
+              <span class="sk">PLC</span><span class="sk">AutoCAD</span><span class="sk">운전면허</span>
+            </div>
+          </div>
+          <div><button class="fig-cta-black">포지션 제안하기</button></div>
+        </div>
+        <div class="hc-cand-row">
+          <div class="pic">👤</div>
+          <div class="info">
+            <span class="name">김**</span>
+            <span class="meta">남, 1976년 (만 49세) · 경력 22년 6개월</span>
+            <span class="pill review">최근 활동</span>
+            <span style="font-size: 11px; color: var(--hc-text-muted); margin-left: 4px;">방금 전 이력서 수정</span>
+            <div class="row"><span class="t">경력</span> 회사명 비공개 · 책임연구원 · 2년 4개월 · 재직중</div>
+            <div class="row"><span class="t">학력</span> 계명대 · 경영정보학과 · 졸업</div>
+            <div class="row"><span class="t">희망</span> 면접 후 결정</div>
+            <div class="skills">
+              <span class="sk b">소프트웨어개발자</span><span class="sk b">시스템분석</span><span class="sk b">시스템설계</span>
+              <span class="sk">+2</span><span class="sk">Delphi</span><span class="sk">MSSQL</span><span class="sk">Oracle</span>
+            </div>
+          </div>
+          <div><button class="fig-cta-black">포지션 제안하기</button></div>
+        </div>
+        <div class="hc-cand-row">
+          <div class="pic">👤</div>
+          <div class="info">
+            <span class="name">최**</span>
+            <span class="meta">남, 1989년 (만 36세) · 경력 14년 1개월</span>
+            <span class="pill review">최근 활동</span>
+            <span class="pill new">구직중</span>
+            <div class="row"><span class="t">경력</span> 회사명 비공개 · 별난만두 · 1년 7개월 · 퇴사</div>
+            <div class="row"><span class="t">학력</span> 서울디지털대학교 · 상담심리학과 · 졸업</div>
+            <div class="row"><span class="t">희망</span> 경기 · 4,000만원</div>
+            <div class="skills">
+              <span class="sk b">인바운드상담원</span><span class="sk b">고객센터관리자</span><span class="sk b">고객지원</span>
+              <span class="sk">+3</span><span class="sk">운전면허</span><span class="sk">CS</span>
+            </div>
+          </div>
+          <div><button class="fig-cta-black">포지션 제안하기</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============== 5. 인재관리 → JK 콘텐츠 + HC 디자인 시스템 ============== -->
+  <div class="jk-page" data-page="talent">
+    <div class="reskin-page">
+      <div class="hc-shell">
+        <h1 class="reskin-h1">인재관리</h1>
+        <p class="reskin-sub">포지션 제안과 스크랩한 인재를 관리합니다</p>
+        <div class="reskin-talent">
+          <aside class="reskin-talent-side">
+            <h3>인재관리 메뉴</h3>
+            <ul>
+              <li class="active">포지션 제안 인재</li>
+              <li>스크랩 인재</li>
+              <li>최근 본 인재</li>
+              <li>우리기업 관심인재</li>
+              <li>FAQ</li>
+            </ul>
+            <div class="promo">
+              <b>포지션제안 서비스</b>
+              이력서 내용을 확인하고 이직 제안 해보세요.
+              <button class="fig-cta-black" style="margin-top: 12px; width: 100%; padding: 10px;">상품 신청하기</button>
+            </div>
+          </aside>
+          <div class="reskin-talent-main">
+            <div class="reskin-headline">
+              <h2>포지션 제안 인재</h2>
+              <button class="fig-btn-ghost">🔔 알림설정</button>
+            </div>
+            <div class="reskin-list-tabs">
+              <div class="reskin-list-tab active">전체 0</div>
+              <div class="reskin-list-tab">수락 0</div>
+              <div class="reskin-list-tab">거절 0</div>
+              <div class="reskin-list-tab">미응답 0</div>
+            </div>
+            <div style="display: flex; gap: 8px; margin-bottom: 18px; align-items: center;">
+              <button class="fig-btn-ghost">🖨 인쇄하기</button>
+              <button class="fig-sel">1개월씩 조회</button>
+              <span style="margin-left: auto;"></span>
+              <div class="fig-search">🔍 <input placeholder="이름, 학교, 전공, 회사, 담당자이름"></div>
+              <button class="fig-btn-ghost">⤓</button>
+            </div>
+            <div class="reskin-empty">
+              <div class="icon">📩</div>
+              <h4>포지션제안을 보낸 인재가 없습니다</h4>
+              <p>좋은 인재에게 이직 제안 해보세요.</p>
+              <button class="fig-cta-black">인재검색하기</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============== 6. 원픽 → JK 콘텐츠 + HC 디자인 ============== -->
+  <div class="jk-page" data-page="onepick">
+    <div class="reskin-page">
+      <div class="hc-shell">
+        <div class="reskin-onepick-hero">
+          <div>
+            <span class="badge">채용을 도와주는 팀 원픽 소개</span>
+            <h1>잡코리아 원픽</h1>
+            <p>경력직 인재 추천 & 채용 솔루션 — 정확한 매칭, 빠른 추천, 검증된 인재</p>
+            <button class="fig-cta-black">원픽 도입 문의 →</button>
+          </div>
+          <div class="vis" style="color: #00C73C;">✓onepick</div>
+        </div>
+        <div class="reskin-onepick-feats">
+          <div class="feat">
+            <div class="ic">🎯</div>
+            <h4>정확한 매칭</h4>
+            <p>요구사항을 면밀히 분석해 적합한 인재를 추천</p>
+          </div>
+          <div class="feat">
+            <div class="ic">⚡</div>
+            <h4>빠른 추천</h4>
+            <p>72시간 이내에 검증된 인재를 만나보세요</p>
+          </div>
+          <div class="feat">
+            <div class="ic">✓</div>
+            <h4>검증된 인재</h4>
+            <p>이력서·경력 검토를 거친 핵심 인재 풀</p>
+          </div>
+        </div>
+        <div class="fig-card">
+          <div class="fig-card-head"><h3>원픽 이용 현황</h3></div>
+          <div class="reskin-empty" style="border: 0; padding: 40px 0;">
+            <div class="icon">✓</div>
+            <h4>원픽을 아직 이용하고 있지 않으세요</h4>
+            <p>전문 매니저가 우리 회사에 맞는 인재를 추천해 드립니다.</p>
+            <button class="fig-cta-black">원픽 시작하기</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============== 7. 헤드헌팅 의뢰 → JK 콘텐츠 + HC 디자인 ============== -->
+  <div class="jk-page" data-page="headhunt">
+    <div class="reskin-page">
+      <div class="hc-shell">
+        <h1 class="reskin-h1">헤드헌팅 의뢰</h1>
+        <p class="reskin-sub">전문 헤드헌터에게 핵심 인재 추천을 의뢰하세요</p>
+        <div class="reskin-hh-banner">
+          <div>
+            <div class="small">Onepick Premium</div>
+            <div class="big"><span class="accent">72시간 안에 3명의 검증된 인재</span>를 만나보세요.</div>
+          </div>
+          <div class="cta">3초 만에 신청하기</div>
+        </div>
+        <div class="reskin-hh-process">
+          <h3>헤드헌팅 채용절차</h3>
+          <div class="reskin-hh-steps">
+            <div class="reskin-hh-step">
+              <div class="ic">📝</div>
+              <div class="label">의뢰서</div>
+              <div class="b">작성 및 결제</div>
+            </div>
+            <div class="reskin-hh-arrow">›</div>
+            <div class="reskin-hh-step">
+              <div class="ic">💻</div>
+              <div class="label">서비스 부서</div>
+              <div class="b">검토 / 승인</div>
+            </div>
+            <div class="reskin-hh-arrow">›</div>
+            <div class="reskin-hh-step">
+              <div class="ic">👥</div>
+              <div class="label">헤드헌터</div>
+              <div class="b">후보자 추천</div>
+            </div>
+            <div class="reskin-hh-arrow">›</div>
+            <div class="reskin-hh-step">
+              <div class="ic">💬</div>
+              <div class="label">고객사</div>
+              <div class="b">검토 / 면접</div>
+            </div>
+            <div class="reskin-hh-arrow">›</div>
+            <div class="reskin-hh-step">
+              <div class="ic">💡</div>
+              <div class="label">채용 확정</div>
+              <div class="b">(수수료 정산)</div>
+            </div>
+          </div>
+          <button class="reskin-hh-cta">헤드헌팅 의뢰하기</button>
+        </div>
+        <div class="fig-card" style="margin-top: 16px;">
+          <div class="fig-card-head"><h3>의뢰 목록</h3></div>
+          <div class="reskin-empty" style="border: 0; padding: 40px 0;">
+            <div class="icon">📂</div>
+            <h4>아직 의뢰 내역이 없습니다</h4>
+            <p>헤드헌팅 의뢰를 시작해 보세요.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============== 8. 기업라운지 → JK 콘텐츠 + HC 디자인 ============== -->
+  <div class="jk-page" data-page="lounge">
+    <div class="reskin-page">
+      <div class="hc-shell">
+        <h1 class="reskin-h1">기업라운지</h1>
+        <p class="reskin-sub">HR 자료, 기업러닝, 문서서식 등 부가 콘텐츠</p>
+        <div class="reskin-lounge">
+          <aside class="reskin-lounge-side">
+            <ul>
+              <li class="active">HR/연봉자료 <span class="new-tag">N</span></li>
+              <li>HR포럼/세미나</li>
+              <li>기업 문서서식</li>
+              <li>잡코리아 기업러닝</li>
+              <li>서비스제안/문의</li>
+              <li>FAQ</li>
+              <li>공지사항</li>
+              <li>이벤트</li>
+            </ul>
+          </aside>
+          <div class="reskin-lounge-main">
+            <div class="reskin-headline">
+              <h2>HR/연봉자료 <span style="font-weight: 500; color: var(--hc-text-muted); font-size: 13px;">총 874건</span></h2>
+              <div class="fig-search" style="max-width: 240px;">🔍 <input placeholder="키워드 검색"></div>
+            </div>
+            <div class="reskin-lounge-chips">
+              <span class="chip on">#전체</span>
+              <span class="chip">#인사자료</span>
+              <span class="chip">#연봉자료</span>
+              <span class="chip">#HR매거진</span>
+              <span class="chip">#채용동향/리서치</span>
+            </div>
+            <div class="reskin-lounge-card">
+              <div class="thumb">에이스 직원의 복귀<br>즉시 전력감인가</div>
+              <div class="info">
+                <h4>"나갔던 에이스가 돌아왔다" ... 즉시 전력감인가, 양날의 검인가</h4>
+                <p>기업은 퇴사자를 조직을 이탈한 사람으로, 퇴사자는 전 직장을 완전히 지나간 과거로 받아들이는 분위기가 강했습니다. 하지만 최근 분위기가 달라지고 있습니다.</p>
+                <div class="by"><span class="blue">HR매거진</span> · 2026/04/27 · 👁 98</div>
+              </div>
+            </div>
+            <div class="reskin-lounge-card">
+              <div class="thumb b">'공휴일 노동절'<br>인사담당자 가이드</div>
+              <div class="info">
+                <h4>공휴일이 된 노동절, 인사담당자가 알아야 할 모든 것</h4>
+                <p>5월 1일은 기존의 '근로자의 날'에서, 지난해 11월 법률 개정을 통해 '노동절'로 명칭이 변경되었습니다. 단순 명칭 변경 외 무엇이 달라졌는지 살펴봅니다.</p>
+                <div class="by"><span class="blue">HR매거진</span> · 2026/04/20 · 👁 1,136</div>
+              </div>
+            </div>
+            <div class="reskin-lounge-card">
+              <div class="thumb c">재량근로의<br>위험성</div>
+              <div class="info">
+                <h4>재량 없는 재량근로가 위험한 이유</h4>
+                <p>재량근로 시간제는 업무 수행 방법을 근로자에게 맡기는 제도이지만, 사업장에서는 단순히 연장근로 회피 수단으로 활용되는 사례가 발생합니다.</p>
+                <div class="by"><span class="blue">HR매거진</span> · 2026/04/10 · 👁 825</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============== 9. 유료 이용내역 → HC 결제관리 ============== -->
+  <div class="jk-page" data-page="payment">
+    <div class="hc-pay-page">
+      <aside class="hc-pay-side">
+        <h2>결제 관리</h2>
+        <div class="group">
+          <div class="group-title">결제 수단</div>
+          <ul>
+            <li class="active">비즈머니</li>
+          </ul>
+        </div>
+        <div class="group">
+          <div class="group-title">거래 내역</div>
+          <ul>
+            <li>주문·결제 내역</li>
+            <li>전자 세금계산서</li>
+          </ul>
+        </div>
+      </aside>
+      <div class="hc-pay-main">
+        <div class="hc-pay-head">
+          <h1>비즈머니</h1>
+          <div style="display: inline-flex; gap: 6px; align-items: center;">
+            <button class="fig-cta-black">+ 충전하기</button>
+            <span style="cursor: pointer; padding: 8px;">⋮</span>
+          </div>
+        </div>
+        <div class="hc-pay-stats">
+          <div class="hc-pay-stat highlight"><div class="l">사용 가능</div><div class="v">0</div></div>
+          <div class="hc-pay-stat"><div class="l">비즈머니</div><div class="v">0</div></div>
+          <div class="hc-pay-stat"><div class="l">무료 포인트</div><div class="v">0</div></div>
+        </div>
+        <div class="hc-pay-tabs">
+          <div class="hc-pay-tab active">전체</div>
+          <div class="hc-pay-tab">충전</div>
+          <div class="hc-pay-tab">소진</div>
+          <div class="hc-pay-tab">환불</div>
+        </div>
+        <div class="hc-pay-subbar">
+          <div class="hc-pay-subtabs">
+            <div class="hc-pay-subtab active">전체</div>
+            <div class="hc-pay-subtab">비즈머니</div>
+            <div class="hc-pay-subtab">무료 포인트</div>
+          </div>
+          <button class="fig-sel">📅 기간 : 3개월</button>
+        </div>
+        <table class="hc-pay-table">
+          <thead><tr><th>적용일</th><th>유형</th><th>구분</th><th>상세 내역</th><th class="amt">금액</th></tr></thead>
+          <tbody>
+            <tr><td>2026.04.24</td><td>소멸</td><td>무료 포인트</td><td>유효 기간 만료</td><td class="amt minus">-150,000</td></tr>
+            <tr><td>2026.03.25</td><td>적립</td><td>무료 포인트</td><td>하이어링 센터 오픈 기념 체험포인트</td><td class="amt plus">+150,000</td></tr>
+          </tbody>
+        </table>
+        <div style="margin-top: 18px; padding: 18px; background: var(--hc-bg-soft); border-radius: 8px; font-size: 11.5px; color: var(--hc-text-muted); line-height: 1.8;">
+          · 비즈머니와 무료포인트는 하이어링센터에서 사용 가능한 전용 결제 수단입니다.<br>
+          · 비즈머니와 무료포인트는 상품 신청 시 사용되며, 상품 중단 또는 종료 시 남은 금액은 자동으로 회수됩니다.<br>
+          · 비즈머니는 충전액이 아닌 당월 사용 금액을 기준으로 익월 1일 세금계산서가 발행됩니다.<br>
+          · 비즈머니의 유효기간은 5년이며, 사용하지 않은 비즈머니는 환불 신청이 가능합니다.<br>
+          · 무료포인트는 이벤트·프로모션 등 지급 목적에 따라 유효기간이 상이하며, 사용하지 않은 포인트는 현금으로 환불되지 않습니다.<br>
+          · 비즈머니와 무료포인트는 유효기간 만료 시 자동으로 소멸되며, 소멸된 포인트는 복구되지 않습니다.<br>
+          · 비즈머니와 무료포인트의 충전·소진·환불 내역은 최근 5년 이내에 한하여 조회 가능합니다.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============== 공고 작성 — AI로 작성하기 (HC MVP UI) ============== -->
+  <div class="jk-page" data-page="job-create-ai">
+    <div style="max-width: 1100px; margin: 0 auto; padding: 0 32px 60px;">
+      <div style="display: flex; align-items: center; gap: 14px; padding: 18px 0; border-bottom: 1px solid var(--hc-border); margin-bottom: 60px;">
+        <span onclick="navigate('job-new')" style="cursor:pointer; font-size:18px; color:#666;">×</span>
+        <h1 style="margin: 0; font-size: 17px; font-weight: 700; color: var(--hc-text-strong);">공고 작성하기</h1>
+      </div>
+      <div style="text-align: center; padding-top: 40px;">
+        <h2 style="font-size: 26px; font-weight: 800; color: var(--hc-text-strong); margin: 0 0 36px;">어떤 인재를 채용하시나요?</h2>
+        <div style="position: relative; max-width: 720px; margin: 0 auto;">
+          <div style="position: relative; padding: 3px; border-radius: 20px; background: linear-gradient(135deg, #FFE0EC 0%, #E0E0FF 35%, #DBEAFE 70%, #ECFDF5 100%);">
+            <div style="background: white; border-radius: 18px; padding: 22px 24px;">
+              <div style="font-size: 15px; color: #9CA3AF; line-height: 1.6; min-height: 60px; text-align: left;">서울 서초구에 있는 게임회사에서 프로덕트 디자이너 5년차 시니어를 채용합니다.</div>
+              <div style="display: flex; align-items: center; gap: 8px; margin-top: 14px;">
+                <div style="display: inline-flex; gap: 6px;">
+                  <button style="padding: 8px 14px; font-size: 12.5px; background: #EEF0FF; color: #4F46E5; border: 1px solid #C7D2FE; border-radius: 999px; font-weight: 700; cursor: pointer;">격식있는</button>
+                  <button style="padding: 8px 14px; font-size: 12.5px; background: white; color: #6B7280; border: 1px solid #E5E7EB; border-radius: 999px; cursor: pointer;">친근한</button>
+                  <button style="padding: 8px 14px; font-size: 12.5px; background: white; color: #6B7280; border: 1px solid #E5E7EB; border-radius: 999px; cursor: pointer;">간결한</button>
+                </div>
+                <div style="margin-left: auto; display: flex; gap: 6px;">
+                  <button style="width: 36px; height: 36px; background: white; border: 1px solid #E5E7EB; border-radius: 50%; cursor: pointer; color: #6B7280;">📎</button>
+                  <button style="width: 36px; height: 36px; background: linear-gradient(135deg, #C7D2FE, #DDD6FE); border: 0; border-radius: 50%; cursor: pointer; color: white;">▶</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div style="position: absolute; top: 50%; right: -24px; transform: translateY(-50%) translateX(100%); background: #1F2937; color: white; padding: 8px 12px; border-radius: 8px; font-size: 12px; white-space: nowrap;">파일 업로드를 통해 AI 공고를 생성해 보세요.</div>
+        </div>
+        <div style="display: flex; align-items: center; justify-content: space-between; max-width: 720px; margin: 24px auto 0;">
+          <span style="font-size: 13px; color: #6B7280;">이전에 AI 공고를 작성한 적이 있으신가요?</span>
+          <button class="fig-btn-ghost" style="border-radius: 999px;">✦ 이전 내용 불러오기</button>
+        </div>
+
+        <div style="text-align: left; max-width: 720px; margin: 60px auto 0;">
+          <h3 style="font-size: 14px; font-weight: 700; color: var(--hc-text-strong); margin: 0 0 14px;">추천 내용으로 시작하기</h3>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <div style="padding: 14px 18px; background: var(--hc-bg-soft); border-radius: 10px; font-size: 13px; color: #374151; cursor: pointer;">모바일 앱과 웹 플랫폼 UX/UI를 설계할 디자이너를 채용해요. Figma 사용에 능숙해야하며, 협업 경험이 있는 분을 선호합니다.</div>
+            <div style="padding: 14px 18px; background: var(--hc-bg-soft); border-radius: 10px; font-size: 13px; color: #374151; cursor: pointer;">Node.js 기반 백엔드 개발자를 찾아요. MSA 아키텍처와 MySQL/Redis 운영 경험이 있으면 좋고, Git과 CI/CD 능력을 우대합니다.</div>
+            <div style="padding: 14px 18px; background: var(--hc-bg-soft); border-radius: 10px; font-size: 13px; color: #374151; cursor: pointer;">사무실 운영, 행정 업무를 총괄할 경영/사무직 담당자. 문서 관리, 일정 조율, 회계 기초 업무 경험 우대. 다양한 유관 부서와 소통 능력이 뛰어난 분 환영!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============== 공고 작성 — 직접 작성하기 (실제 잡코리아 레거시 공고등록 UI) ============== -->
+  <div class="jk-page" data-page="job-create-legacy">
+    <iframe src="legacy-job-create-real.html" style="width: 100%; height: 1600px; border: 0; display: block;" title="잡코리아 레거시 공고 등록"></iframe>
+  </div>
+
+</div>
+
+<!-- ============== 공고 작성 방법 선택 모달 (HC MVP 동일 UX) ============== -->
+<div id="job-create-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center;">
+  <div style="background:white; border-radius:16px; padding:32px; max-width:460px; width:90%; box-shadow: 0 20px 60px rgba(0,0,0,0.2);">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px;">
+      <div>
+        <h2 style="margin:0; font-size:18px; font-weight:800; color:#111827;">공고 작성 방법 선택</h2>
+        <p style="margin:6px 0 0; font-size:13px; color:#6B7280;">원하는 방법을 선택해 채용 공고를 작성해 보세요.</p>
+      </div>
+      <span onclick="closeJobCreateModal()" style="cursor:pointer; font-size:22px; color:#9CA3AF; line-height:1;">×</span>
+    </div>
+
+    <div onclick="navigate('job-create-ai'); closeJobCreateModal();" style="display:flex; gap:14px; align-items:center; padding:18px; border:2px solid #7C3AED; border-radius:12px; cursor:pointer; margin-top:20px; background:#FAF5FF;">
+      <div style="width:44px; height:44px; background:linear-gradient(135deg,#7C3AED,#C026D3); border-radius:10px; display:flex; align-items:center; justify-content:center; color:white; font-size:18px; flex-shrink:0;">✨</div>
+      <div style="flex:1;">
+        <div style="font-weight:700; font-size:14px; color:#111827; display:flex; align-items:center; gap:6px;">AI로 작성하기 <span style="background:#7C3AED; color:white; font-size:10px; padding:2px 7px; border-radius:999px; font-weight:700;">추천</span></div>
+        <div style="font-size:12px; color:#6B7280; margin-top:4px; line-height:1.5;">채용 조건만 입력하면 AI가 빠르게 공고를 작성해 드려요.</div>
+      </div>
+    </div>
+
+    <div onclick="closeJobCreateModal();" style="display:flex; gap:14px; align-items:center; padding:18px; border:1px solid #E5E7EB; border-radius:12px; cursor:pointer; margin-top:10px;">
+      <div style="width:44px; height:44px; background:#F3F4F6; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0;">📋</div>
+      <div style="flex:1;">
+        <div style="font-weight:700; font-size:14px; color:#111827;">이전 공고 불러오기</div>
+        <div style="font-size:12px; color:#6B7280; margin-top:4px; line-height:1.5;">작성했던 공고나 임시저장 공고를 불러와 빠르게 수정·등록할 수 있어요.</div>
+      </div>
+    </div>
+
+    <div onclick="navigate('job-create-legacy'); closeJobCreateModal();" style="display:flex; gap:14px; align-items:center; padding:18px; border:1px solid #E5E7EB; border-radius:12px; cursor:pointer; margin-top:10px;">
+      <div style="width:44px; height:44px; background:#F3F4F6; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0;">✏️</div>
+      <div style="flex:1;">
+        <div style="font-weight:700; font-size:14px; color:#111827;">직접 작성하기</div>
+        <div style="font-size:12px; color:#6B7280; margin-top:4px; line-height:1.5;">처음부터 원하는 내용대로 세밀하게 작성할 수 있어요.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // GNB 라우팅
+  const allMenuTriggers = document.querySelectorAll('[data-menu]');
+  function navigate(menu) {
+    document.querySelectorAll('.jk-gnb-item').forEach(i => i.classList.remove('active'));
+    document.querySelectorAll('.menu-link').forEach(i => i.classList.remove('active'));
+    const trigger = document.querySelector(`[data-menu="${menu}"]`);
+    if (trigger) trigger.classList.add('active');
+    document.querySelectorAll('.jk-page').forEach(p => p.classList.remove('active'));
+    const target = document.querySelector(`.jk-page[data-page="${menu}"]`);
+    if (target) target.classList.add('active');
+    window.scrollTo(0, 0);
+  }
+  allMenuTriggers.forEach(t => t.addEventListener('click', () => navigate(t.dataset.menu)));
+
+  // 공고 작성 모달
+  function openJobCreateModal() {
+    document.getElementById('job-create-modal').style.display = 'flex';
+  }
+  function closeJobCreateModal() {
+    document.getElementById('job-create-modal').style.display = 'none';
+  }
+  // 모달 배경 클릭 시 닫기
+  document.getElementById('job-create-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'job-create-modal') closeJobCreateModal();
+  });
+</script>
+
+</body>
+</html>
