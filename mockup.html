@@ -344,8 +344,8 @@ html, body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'SF P
   <h1>Hiring Center - 하이브리드 런치 전략 (2026.05.05)</h1>
   <nav>
     <button data-view="overview" class="active">전략 개요</button>
-    <button data-view="after">HC 디자인 스킨 적용</button>
-    <button data-view="embed">HC MVP 활용</button>
+    <button data-view="after">(예시) HC 디자인 스킨 적용</button>
+    <button data-view="embed">(예시) HC MVP 활용</button>
     <button data-view="mechanism">메뉴별 처리 전략</button>
     <button id="full-launch-btn" style="background: #1A1A1A; color: #fff;">하이브리드 mock-up ↗</button>
   </nav>
@@ -474,7 +474,7 @@ html, body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'SF P
 <section class="view" id="after">
   <div class="real-shot" style="margin-bottom: 0; padding-bottom: 0;">
     <div style="background: #F9FAFB; border-left: 4px solid #2563EB; padding: 14px 18px; margin: 0 8px 16px; border-radius: 6px;">
-      <div style="font-size: 12px; color: #1E40AF; font-weight: 700; letter-spacing: 0.05em; margin-bottom: 4px;">필요 작업</div>
+      <div style="font-size: 12px; color: #1E40AF; font-weight: 700; letter-spacing: 0.05em; margin-bottom: 4px;">필요 작업 (Claude 제안)</div>
       <div style="font-size: 13px; color: #1F2937; line-height: 1.7;">
         <strong>디자이너</strong>: 잡코리아 기업서비스 페이지 단위로 HC 디자인 시스템 매핑 규칙 정의 (컬러/타이포/spacing/컴포넌트).<br>
         <strong>FE</strong>: HC 디자인 토큰 CSS 추가 + 잡코리아 기존 CSS 오버라이드. 컴포넌트 단위로 단계 적용. <strong>백엔드 코드 무수정.</strong>
@@ -566,7 +566,7 @@ html, body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'SF P
 <section class="view" id="embed">
   <div class="real-shot" style="margin-bottom: 0; padding-bottom: 0;">
     <div style="background: #F9FAFB; border-left: 4px solid #F59E0B; padding: 14px 18px; margin: 0 8px 16px; border-radius: 6px;">
-      <div style="font-size: 12px; color: #92400E; font-weight: 700; letter-spacing: 0.05em; margin-bottom: 4px;">필요 작업</div>
+      <div style="font-size: 12px; color: #92400E; font-weight: 700; letter-spacing: 0.05em; margin-bottom: 4px;">필요 작업 (Claude 제안)</div>
       <div style="font-size: 13px; color: #1F2937; line-height: 1.7;">
         <strong>FE</strong>: 잡코리아 기업서비스 페이지(.NET) 안에 HC 화면 임베드(iframe 또는 reverse proxy). 외곽 GNB는 잡코리아 그대로, 본문만 HC 컨텐츠. <strong>postMessage로 양방향 통신</strong>(라우팅·토스트·카운터 갱신).<br>
         <strong>BE (하이어링센터)</strong>: 임베드 모드 응답 추가 — HC 자체 헤더·사이드바 hide query, 외부 진입 시 SSO 토큰 전달, 채용 단계 편집·일괄 액션 등 신규 API. <strong>잡코리아 기업서비스 지원자 데이터 ↔ HC 데이터 모델 매핑 정의</strong>(jobPostingId·단계·메모·면접 제안·차단 내역).<br>
