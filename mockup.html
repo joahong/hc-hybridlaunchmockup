@@ -201,14 +201,24 @@ html, body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'SF P
 .flow-row .arrow { color: #9CA3AF; }
 .menu-handling { background: #fff; border: 1px solid #E5E7EB; border-radius: 16px; padding: 24px; }
 .menu-handling table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.menu-handling th, .menu-handling td { padding: 12px 14px; text-align: left; border-bottom: 1px solid #F3F4F6; }
-.menu-handling th { font-weight: 600; color: #6B7280; background: #F9FAFB; }
-.menu-handling .strategy { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
-.menu-handling .strategy.skin { background: #DBEAFE; color: #1E40AF; }
-.menu-handling .strategy.embed { background: #FEF3C7; color: #92400E; }
-.menu-handling .strategy.redirect { background: #DCFCE7; color: #166534; }
-.menu-handling .strategy.keep { background: #F3F4F6; color: #4B5563; }
-.menu-handling .strategy.drop { background: #FEE2E2; color: #991B1B; }
+.menu-handling th { padding: 11px 16px; text-align: left; font-weight: 600; color: #6B7280; background: #F9FAFB; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; border-bottom: 1px solid #E5E7EB; }
+.menu-handling td { padding: 14px 16px; text-align: left; vertical-align: top; line-height: 1.6; border-bottom: 1px solid #F3F4F6; }
+.menu-handling tr.row-a td { background: #F5F8FF; }
+.menu-handling tr.row-b td { background: #F0FDF5; }
+.menu-handling tr.row-c td { background: #FFFCEC; }
+.menu-handling tr.menu-start td { border-top: 2px solid #E5E7EB; }
+.menu-handling .menu-name { font-weight: 700; font-size: 14px; color: #111827; }
+.menu-handling .summary { color: #4B5563; }
+.menu-handling .fn-main { color: #1F2937; font-weight: 500; }
+.menu-handling .type-badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: 0.02em; }
+.menu-handling .type-badge.a { background: #DBEAFE; color: #1E40AF; }
+.menu-handling .type-badge.b { background: #DCFCE7; color: #166534; }
+.menu-handling .type-badge.c { background: #FEF3C7; color: #92400E; }
+.menu-handling .pri { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 700; margin-left: 6px; vertical-align: 1px; letter-spacing: 0.02em; }
+.menu-handling .pri.p0 { background: #FEE2E2; color: #991B1B; }
+.menu-handling .pri.p1 { background: #FEF3C7; color: #92400E; }
+.menu-handling .pri.p2 { background: #F3F4F6; color: #9CA3AF; font-weight: 500; }
+.menu-handling .strat { font-size: 10px; color: #6B7280; margin-left: 6px; font-style: italic; }
 
 /* ========== Real screenshot side-by-side ========== */
 .real-shot { padding: 24px 16px; }
@@ -219,7 +229,7 @@ html, body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'SF P
 .real-shot .col h3 .pill.live { background: #DCFCE7; color: #166534; }
 .real-shot .col h3 .pill.cbt { background: #FEF3C7; color: #92400E; }
 .real-shot .col .meta { font-size: 11px; color: #6B7280; margin-bottom: 12px; font-family: 'SF Mono', monospace; min-height: 16px; }
-.real-shot .col .shot-frame { background: #F9FAFB; border: 1px solid #E5E7EB; border-radius: 8px; overflow: hidden; aspect-ratio: 16 / 10; display: flex; align-items: flex-start; justify-content: center; }
+.real-shot .col .shot-frame { background: #F9FAFB; border: 1px solid #E5E7EB; border-radius: 8px; overflow: hidden; aspect-ratio: 36 / 25; display: flex; align-items: flex-start; justify-content: center; }
 .real-shot .col .shot-frame img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
 .real-shot .col .annotations { font-size: 12px; color: #4B5563; margin-top: 12px; line-height: 1.65; padding-left: 0; list-style: none; }
 .real-shot .col .annotations li { padding: 4px 0 4px 14px; position: relative; }
@@ -341,7 +351,7 @@ html, body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'SF P
 
 <!-- Demo top bar (NOT part of the actual product, just to switch views) -->
 <div class="demo-chrome">
-  <h1>Hiring Center - 하이브리드 런치 전략 (2026.05.05)</h1>
+  <h1>Hiring Center - 하이브리드 런치 전략 v2 (2026.05.07)</h1>
   <nav>
     <button data-view="overview" class="active">전략 개요</button>
     <button data-view="after">(예시) HC 디자인 스킨 적용</button>
@@ -355,7 +365,7 @@ html, body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'SF P
 <section class="view active" id="overview">
   <div class="overview">
     <h2>하이브리드 전략 개요</h2>
-    <p class="lede">하이어링센터(HC) MVP는 현재 약 1,700개 기업을 대상으로 CBT를 진행 중이다. 그러나 잡코리아 기업서비스의 전체 회원을 HC로 이관하려면 <strong>기존 기능을 동일한 수준으로 제공할 수 있는 기능 패리티</strong> 확보가 선행되어야 하며, 그 개발 완료 시점은 현재 가늠하기 어려운 상황이다.<br><br>
+    <p class="lede">하이어링센터(HC) MVP는 현재 약 1,400개 기업을 대상으로 CBT를 진행 중이다. 그러나 잡코리아 기업서비스의 전체 회원을 HC로 이관하려면 <strong>기존 기능을 동일한 수준으로 제공할 수 있는 기능 패리티</strong> 확보가 선행되어야 하며, 그 개발 완료 시점은 현재 가늠하기 어려운 상황이다.<br><br>
     본 전략은 <strong>HC의 기능 패리티 도달을 전제로 하지 않는 점진적 전환 모델</strong>이다. 잡코리아 기업서비스의 기존 기능은 그대로 활용하면서, HC에 신규 구축된 새 경험을 메뉴 단위로 순차적으로 이관해 제공한다. 그 과정에서 디자인 시스템은 처음부터 HC로 통일한다. 이 모델을 통해 기존 회원이 HC 풀 런치 시점에 한 번에 큰 전환 마찰을 겪을 위험은 분산·완화되며, 사용자에게는 잡코리아 기업서비스가 <strong>서서히 모던화되어가는 자연스러운 변화</strong>로 인식된다.</p>
 
     <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px;">
@@ -366,8 +376,8 @@ html, body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'SF P
       </div>
       <div style="background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 12px; padding: 20px;">
         <div style="font-size: 11px; color: #065F46; font-weight: 700; letter-spacing: 0.05em; margin-bottom: 6px;">본 전략의 가치</div>
-        <div style="font-size: 22px; font-weight: 800; color: #064E3B; margin-bottom: 8px;">단계별 노출 · 마찰 분산</div>
-        <p style="font-size: 12px; color: #064E3B; line-height: 1.6;">HC MVP 자산을 메뉴 단위로 단계적으로 잡코리아 기업서비스에 노출한다. 메뉴별로 적정 깊이(그대로 활용 / 일부 활용+커스텀 / 디자인 시스템만 적용)를 선택해 적용. 새 경험이 패리티 완성보다 빨리 사용자에게 도달하고, 전환 마찰이 시간에 걸쳐 분산된다.</p>
+        <div style="font-size: 22px; font-weight: 800; color: #064E3B; margin-bottom: 8px;">메뉴별 점진 노출 · 마찰 분산</div>
+        <p style="font-size: 12px; color: #064E3B; line-height: 1.6;">HC MVP 자산을 메뉴 단위로 잡코리아 기업서비스에 노출한다. 메뉴별로 적정 type(그대로 임베드 / 패리티 추가 구축 + 충돌 최소 수정 / 디자인 시스템만 적용)을 선택해 적용. 새 경험이 패리티 완성보다 빨리 사용자에게 도달하고, 전환 마찰이 시간에 걸쳐 분산된다.</p>
       </div>
       <div style="background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 12px; padding: 20px;">
         <div style="font-size: 11px; color: #1E40AF; font-weight: 700; letter-spacing: 0.05em; margin-bottom: 6px;">선결 과제 · 병행 트랙</div>
@@ -376,14 +386,14 @@ html, body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'SF P
       </div>
     </div>
 
-    <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 12px;">전략 핵심 — 3단계 처리 모델</h3>
+    <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 12px;">전략 핵심 — 3 type 처리 모델</h3>
     <div style="background: #fff; border: 1px solid #E5E7EB; border-radius: 14px; padding: 24px; margin-bottom: 28px;">
       <p style="font-size: 14px; color: #4B5563; line-height: 1.8; margin-bottom: 18px;">
-        잡코리아 기업서비스의 <strong>메뉴 IA(정보 구조)</strong>를 기본으로 하되, 메뉴별 HC 자산의 활용 깊이에 따라 <strong>3단계 처리 모델</strong>을 적용한다.
+        잡코리아 기업서비스의 <strong>메뉴 IA(정보 구조)</strong>를 기본으로 하되, 메뉴별 HC 자산의 활용 깊이에 따라 <strong>3 type 처리 모델</strong>을 적용한다. (단계가 아닌 type — 메뉴 특성에 따라 병렬 적용)
       </p>
       <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;">
         <div style="background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 10px; padding: 16px;">
-          <div style="display: inline-block; background: #DBEAFE; color: #1E40AF; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 4px; margin-bottom: 10px;">1단계 · HC 디자인 시스템 적용</div>
+          <div style="display: inline-block; background: #DBEAFE; color: #1E40AF; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 4px; margin-bottom: 10px;">Type A · HC 디자인 시스템 적용</div>
           <p style="font-size: 12px; color: #1E3A8A; margin-bottom: 10px; line-height: 1.55;">레거시 콘텐츠·기능 그대로, 디자인 스킨만 HC로. <strong>FE만 작업, BE 작업 없거나 최소 수정.</strong></p>
           <ul style="list-style: none; padding-left: 0; font-size: 13px; color: #1A1A1A; line-height: 1.85; margin: 0;">
             <li>· 인재관리</li>
@@ -392,9 +402,16 @@ html, body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'SF P
             <li>· 기업라운지</li>
           </ul>
         </div>
+        <div style="background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 10px; padding: 16px;">
+          <div style="display: inline-block; background: #DCFCE7; color: #166534; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 4px; margin-bottom: 10px;">Type B · HC MVP 그대로 임베드</div>
+          <p style="font-size: 12px; color: #064E3B; margin-bottom: 10px; line-height: 1.55;">레거시 구조와 충돌 거의 없음. <strong>HC 자산 그대로 노출.</strong></p>
+          <ul style="list-style: none; padding-left: 0; font-size: 13px; color: #1A1A1A; line-height: 1.85; margin: 0;">
+            <li>· <strong>인재 검색</strong> ← HC 인재풀 (Talent Agent 포함)</li>
+          </ul>
+        </div>
         <div style="background: #FFFBEB; border: 1px solid #FCD34D; border-radius: 10px; padding: 16px;">
-          <div style="display: inline-block; background: #FEF3C7; color: #92400E; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 4px; margin-bottom: 10px;">2단계 · HC MVP 일부 활용</div>
-          <p style="font-size: 12px; color: #78350F; margin-bottom: 10px; line-height: 1.55;">HC MVP 코드를 활용하되 레거시 데이터·구조와 충돌하는 부분 수정 필요, <strong> P0·P1 전략 추가 반영 필요.</strong></p>
+          <div style="display: inline-block; background: #FEF3C7; color: #92400E; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 4px; margin-bottom: 10px;">Type C · 패리티 추가 구축 + HC측 충돌 최소 수정</div>
+          <p style="font-size: 12px; color: #78350F; margin-bottom: 10px; line-height: 1.55;">기능 패리티 도달 및 새 경험 제공을 위한 <strong>기능 구축</strong>, 레거시 구조와 충돌되는 HC 기능은 최소 범위로 수정.</p>
           <ul style="list-style: none; padding-left: 0; font-size: 13px; color: #1A1A1A; line-height: 1.85; margin: 0;">
             <li>· <strong>홈</strong> <span style="color:#92400E;font-size:11px;">P0·홈 UX 개선</span></li>
             <li>· <strong>공고 관리</strong> <span style="color:#92400E;font-size:11px;">P0· AI공고 등록 반영, 1공고 N직무 신규 설계</span></li>
@@ -402,29 +419,22 @@ html, body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'SF P
             <li>· <strong>유료 이용내역</strong> <span style="color:#92400E;font-size:11px;">P1·계약 비즈머니 반영</span></li>
           </ul>
         </div>
-        <div style="background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 10px; padding: 16px;">
-          <div style="display: inline-block; background: #DCFCE7; color: #166534; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 4px; margin-bottom: 10px;">3단계 · HC MVP 그대로 임베드</div>
-          <p style="font-size: 12px; color: #064E3B; margin-bottom: 10px; line-height: 1.55;">레거시 구조와 충돌 거의 없음. <strong>HC 자산 그대로 노출.</strong></p>
-          <ul style="list-style: none; padding-left: 0; font-size: 13px; color: #1A1A1A; line-height: 1.85; margin: 0;">
-            <li>· <strong>인재 검색</strong> ← HC 인재풀 (Talent Agent 포함)</li>
-          </ul>
-        </div>
       </div>
     </div>
 
     <!-- ========== D: 본 전략 vs 신규 구축 비교 프레임 ========== -->
-    <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 12px;">의사결정 사항 — 어느 모델이 더 적은 비용·기간으로 풀 런치에 도달하는가</h3>
+    <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 12px;">의사결정 사항 — 신규 구축을 통한 풀 런치 vs 점진적 전환 (하이브리드 런치)</h3>
     <div style="background: #fff; border: 1px solid #E5E7EB; border-radius: 14px; padding: 24px; margin-bottom: 28px;">
       <p style="font-size: 13.5px; color: #4B5563; line-height: 1.75; margin-bottom: 16px;">
-        본 의사결정의 핵심은 <strong>"같은 풀 런치 도달 시점까지 어느 쪽이 더 적은 비용·기간으로 가능한가"</strong>다. 본 전략은 HC MVP를 단계적으로 활용해 신규 구축 대비 작업량을 줄이고, 단계별 노출로 사용자·사업 학습 기회를 함께 얻을 수 있다. 다만 HC MVP가 100% 패리티 수준이 아니므로 메뉴별 구조 수정·추가 설계 작업이 동반되며, 이 작업량이 신규 구축에 근접하는 메뉴에서는 신규 구축이 합리적일 수도 있다.
+        본 의사결정의 핵심은 <strong>"같은 풀 런치 도달 시점까지 어느 쪽이 더 적은 비용·기간으로 가능한가"</strong>다. 하이브리드 런치는 HC MVP를 type별로 활용해 신규 구축 대비 작업량을 줄이고, 메뉴 단위 노출로 사용자·사업 학습 기회를 함께 얻을 수 있다. 다만 HC MVP가 100% 패리티 수준이 아니므로 메뉴별 구조 수정·추가 설계 작업이 동반되며, 이 작업량이 신규 구축에 근접하는 메뉴에서는 신규 구축이 합리적일 수도 있다.
       </p>
       <div style="overflow-x: auto;">
         <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
           <thead>
             <tr style="background: #F9FAFB;">
               <th style="text-align: left; padding: 10px 14px; border-bottom: 2px solid #E5E7EB; font-weight: 700; width: 22%;">측면</th>
-              <th style="text-align: left; padding: 10px 14px; border-bottom: 2px solid #E5E7EB; font-weight: 700;">신규 구축 (패리티 100% 후 풀 런치)</th>
-              <th style="text-align: left; padding: 10px 14px; border-bottom: 2px solid #E5E7EB; font-weight: 700; background: #ECFDF5;">본 전략 (3단계 모델)</th>
+              <th style="text-align: left; padding: 10px 14px; border-bottom: 2px solid #E5E7EB; font-weight: 700;">신규 구축을 통한 풀 런치 (패리티 100% 후 일괄 전환)</th>
+              <th style="text-align: left; padding: 10px 14px; border-bottom: 2px solid #E5E7EB; font-weight: 700; background: #ECFDF5;">점진적 전환 — 하이브리드 런치 (3 type 모델)</th>
             </tr>
           </thead>
           <tbody>
@@ -436,7 +446,7 @@ html, body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'SF P
             <tr>
               <td style="padding: 12px 14px; border-bottom: 1px solid #F3F4F6; font-weight: 600;">출시 속도</td>
               <td style="padding: 12px 14px; border-bottom: 1px solid #F3F4F6; color: #6B7280;">패리티 도달 후 한 번에 (10월 이후)</td>
-              <td style="padding: 12px 14px; border-bottom: 1px solid #F3F4F6; background: #F0FDF4;">메뉴별 단계 노출 (1단계 디자인 스킨부터 즉시 적용 가능)</td>
+              <td style="padding: 12px 14px; border-bottom: 1px solid #F3F4F6; background: #F0FDF4;">메뉴별 노출 (Type A 디자인 스킨부터 즉시 적용 가능)</td>
             </tr>
             <tr>
               <td style="padding: 12px 14px; border-bottom: 1px solid #F3F4F6; font-weight: 600;">사용자 마찰</td>
@@ -456,14 +466,19 @@ html, body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'SF P
             <tr>
               <td style="padding: 12px 14px; font-weight: 600;">의사결정 단위</td>
               <td style="padding: 12px 14px; color: #6B7280;">풀 런치 범위 설정 시 한 번</td>
-              <td style="padding: 12px 14px; background: #F0FDF4;">메뉴별 ROI 단계별</td>
+              <td style="padding: 12px 14px; background: #F0FDF4;">메뉴 단위 (적용 type · 노출 시점)</td>
             </tr>
           </tbody>
         </table>
       </div>
-      <div style="margin-top: 16px; padding: 14px 18px; background: #FFFBEB; border-left: 4px solid #F59E0B; border-radius: 6px; font-size: 12.5px; color: #78350F; line-height: 1.7;">
-        <strong>비용 판단 기준 — 메뉴별 ROI:</strong> 본 전략은 ① 기존 서비스+HC 자산 재사용으로 작업량을 줄이고, ② 단계별 노출로 학습 기회를 얻을 때 유효. 그러나 어떤 메뉴의 구조 수정·추가 설계 작업량이 신규 구축의 일정 비율(예: 70% 이상)을 넘으면 그 메뉴는 신규 구축이 더 싸다. 특히 <strong>지원자 관리</strong>처럼 잡코리아 공고와 데이터가 강하게 결합된 메뉴는 작업량 추정을 사전 진행해 결정해야 한다.
-      </div>
+    </div>
+
+    <!-- 개요 하단 — 도달 경로 재설계의 배경 -->
+    <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 12px;">이 전략의 배경</h3>
+    <div style="margin-top: 0; padding: 28px 30px; background: #FAFAFA; border-radius: 14px; line-height: 1.9; font-size: 13.5px; color: #1F2937;">
+      <p style="margin: 0 0 16px;">풀 런치까지 단일 경로로 도달하기에는 상당한 시간이 필요할 것으로 예측된다. <strong>도달 경로 자체를 다르게 설계해 볼 수는 없을까.</strong> 본 대안은 이 질문에서 시작됐다. 도달 지점은 풀 런치와 같다. 잡코리아의 모든 기업 회원이 하이어링센터에서 만든 새 경험을 사용하는 시점이다. 다만 풀 런치는 HC가 패리티 100%에 도달한 시점에 한 번에 전환하는 경로고, 본 전략은 준비된 메뉴부터 먼저 이관해 전환을 메뉴 단위로 나누는 경로다. HC와 잡코리아 기업서비스를 별도 제품으로 보지 않으면 이 흐름이 자연스럽다. 한 플랫폼에서 같은 고객에게 두 기업서비스가 공존할 수 없고, HC는 잡코리아 기업서비스의 차세대 모듈이기 때문이다.</p>
+      <p style="margin: 0 0 16px;">비즈니스 구조도 함께 봐야 한다. 채용 운영 대행이 90% 이상을 차지하고, 잡코리아 기업서비스는 어드민(백오피스)과 깊이 묶여 있다. P0, P1으로 선별된 기능을 모두 새로 만드는 경로에서는 운영 기능 전반에 대한 검토와 대응까지 작업 범위에 들어온다. <strong>"되던 게 안 되는" 경험을 막으려면</strong> 이 기능을 한꺼번에 패리티 수준으로 올려야 하고, 그만큼 풀 런치까지의 일정도 더 길어질 수 있다.</p>
+      <p style="margin: 0;">레거시를 활용하면 이 부담이 분산된다. 메뉴를 하나씩 이관해 가면 기존 운영은 그대로 유지되고, 사용자에게는 <strong>사용자·비즈니스 임팩트 기준 우선순위</strong>에 따라 새 경험을 먼저 보여줄 수 있다. 그렇지 않은 메뉴는 디자인 시스템만 적용해 일관성을 유지할 수 있다. 이렇게 하면 패리티 100% 도달을 기다리지 않고도 사용자에게는 새 경험을, 조직에는 메뉴 단위의 검증과 학습 기회를 함께 쌓아갈 수 있다.</p>
     </div>
 
   </div>
@@ -473,78 +488,16 @@ html, body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'SF P
 <!-- ========== View 3 will be replaced below with real-shot comparison ========== -->
 <section class="view" id="after">
   <div class="real-shot" style="margin-bottom: 0; padding-bottom: 0;">
-    <div style="background: #F9FAFB; border-left: 4px solid #2563EB; padding: 14px 18px; margin: 0 8px 16px; border-radius: 6px;">
-      <div style="font-size: 12px; color: #1E40AF; font-weight: 700; letter-spacing: 0.05em; margin-bottom: 4px;">필요 작업 (Claude 제안)</div>
-      <div style="font-size: 13px; color: #1F2937; line-height: 1.7;">
-        <strong>디자이너</strong>: 잡코리아 기업서비스 페이지 단위로 HC 디자인 시스템 매핑 규칙 정의 (컬러/타이포/spacing/컴포넌트).<br>
-        <strong>FE</strong>: HC 디자인 토큰 CSS 추가 + 잡코리아 기존 CSS 오버라이드. 컴포넌트 단위로 단계 적용. <strong>백엔드 코드 무수정.</strong>
-      </div>
-    </div>
-
     <div class="pair" style="margin-bottom: 16px; padding: 0 8px;">
       <div class="col">
         <h3>레거시 (현재)</h3>
         <div class="meta">https://www.jobkorea.co.kr/Corp/Person/Talent · 잡코리아 기업서비스 · 인재관리</div>
-        <div class="shot-frame">
-          <div style="background: #fff; width: 100%; height: 100%; display: flex; flex-direction: column; font-family: 'Pretendard', sans-serif;">
-            <!-- JK promo -->
-            <div style="background: linear-gradient(135deg, #3045BF 0%, #4A6FFF 100%); color: #fff; text-align: center; padding: 8px; font-size: 11px;">성과에 기반한 채용 상품 ◆ <strong>스마트픽</strong>으로 채용의 효율을 높여보세요</div>
-            <!-- JK header -->
-            <div style="background: #323743; color: #fff; padding: 0 16px; height: 40px; display: flex; align-items: center; justify-content: space-between;">
-              <div style="font-family: 'Arial Black', sans-serif; font-size: 16px; font-weight: 900; letter-spacing: -0.5px;">JOBKOREA</div>
-              <div style="display: flex; gap: 12px; font-size: 10px;"><span>서비스점검 ▾</span><span>인증 ▾</span><span>고객센터</span><span>로그아웃</span></div>
-            </div>
-            <!-- JK GNB -->
-            <div style="background: #323743; padding: 0 16px; height: 36px; display: flex; align-items: center; gap: 12px; border-top: 1px solid rgba(255,255,255,0.06);">
-              <span style="color:#fff;font-size:14px;opacity:0.85;">≡</span>
-              <span style="color:#fff;font-size:11px;">홈</span>
-              <span style="color:#fff;font-size:11px;">공고등록</span>
-              <span style="color:#fff;font-size:11px;">공고·지원자 관리</span>
-              <span style="color:#fff;font-size:11px;">인재검색</span>
-              <span style="color:#fff;font-size:11px;font-weight:700;border-bottom:2px solid #2DB400;padding-bottom:2px;">인재관리</span>
-              <span style="color:#fff;font-size:11px;">원픽</span>
-              <span style="color:#fff;font-size:11px;">헤드헌팅 의뢰</span>
-              <span style="color:#fff;font-size:11px;">기업라운지</span>
-              <span style="color:#fff;font-size:11px;margin-left:auto;">유료 이용내역</span>
-              <span style="color:#fff;font-size:11px;">서비스 상품안내 <span style="background:#FF3F3F;font-size:8px;padding:1px 3px;border-radius:2px;">SALE</span></span>
-            </div>
-            <!-- Body: side menu + main -->
-            <div style="display: grid; grid-template-columns: 140px 1fr; flex: 1; background: #F3F5F7;">
-              <aside style="background: #fff; padding: 16px 12px; border-right: 1px solid #E5E8ED;">
-                <div style="font-size: 12px; font-weight: 700; color: #2865E0; padding: 6px 8px; background: #EFF4FF; border-radius: 4px;">포지션 제안 인재</div>
-                <div style="font-size: 12px; color: #555; padding: 6px 8px; margin-top: 2px;">스크랩 인재</div>
-                <div style="font-size: 12px; color: #555; padding: 6px 8px; margin-top: 2px;">최근 본 인재</div>
-                <div style="font-size: 12px; color: #555; padding: 6px 8px; margin-top: 2px;">우리기업 관심인재</div>
-                <div style="font-size: 12px; color: #555; padding: 6px 8px; margin-top: 2px;">FAQ</div>
-              </aside>
-              <div style="padding: 16px;">
-                <h2 style="font-size: 16px; font-weight: 800; color: #222; margin: 0 0 4px;">포지션 제안 인재</h2>
-                <div style="display: flex; gap: 14px; border-bottom: 1px solid #E5E8ED; padding-bottom: 6px; margin-top: 12px;">
-                  <span style="font-size: 11px; color: #2865E0; font-weight: 700; padding-bottom: 4px; border-bottom: 2px solid #2865E0;">전체 0</span>
-                  <span style="font-size: 11px; color: #777;">수락 0</span>
-                  <span style="font-size: 11px; color: #777;">거절 0</span>
-                  <span style="font-size: 11px; color: #777;">미응답 0</span>
-                </div>
-                <div style="display: flex; gap: 6px; align-items: center; margin: 12px 0; flex-wrap: wrap;">
-                  <span style="font-size: 11px; padding: 4px 8px; border: 1px solid #E5E8ED; border-radius: 3px; color: #555;">🖨 인쇄하기</span>
-                  <span style="font-size: 11px; padding: 4px 8px; border: 1px solid #E5E8ED; border-radius: 3px; color: #555;">1개월씩 조회</span>
-                  <span style="margin-left: auto; font-size: 11px; padding: 4px 8px; border: 1px solid #E5E8ED; border-radius: 3px; color: #999;">🔍 이름, 학교, 전공, 회사…</span>
-                </div>
-                <div style="background: #fff; border: 1px solid #E5E8ED; padding: 32px 16px; text-align: center;">
-                  <div style="font-size: 28px; opacity: 0.4; margin-bottom: 6px;">📩</div>
-                  <div style="font-size: 12px; color: #333; font-weight: 600; margin-bottom: 4px;">포지션제안을 보낸 인재가 없습니다</div>
-                  <div style="font-size: 10px; color: #888; margin-bottom: 10px;">좋은 인재에게 이직 제안 해보세요.</div>
-                  <span style="display: inline-block; font-size: 11px; padding: 6px 14px; background: #2865E0; color: #fff; border-radius: 3px;">인재검색하기</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <div class="shot-frame"><img src="jk-talent-mgmt.png" alt="JK 인재관리 실제 페이지"></div>
         <ul class="annotations">
           <li>다크 헤더 + 가로 톱 네비 (인재관리 active, 녹색 active underline)</li>
-          <li>좌측 단순 사이드 메뉴 + 본문 빈 상태(포지션제안 인재 0건) 또는 카드 리스트</li>
+          <li>좌측 단순 사이드 메뉴 + 포지션 제안 인재 카드 리스트</li>
           <li>한국형 레거시 B2B 룩 — 푸른 액센트(#2865E0), 정보 집약형 단순 테이블</li>
-          <li>스마트픽 그라디언트 promo 배너 + 우측 상단 SALE 뱃지</li>
+          <li>좌측 외투기업 채용전용관 promo + 우측 상단 SALE 뱃지</li>
         </ul>
       </div>
       <div class="col">
@@ -565,15 +518,6 @@ html, body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'SF P
 <!-- ========== View 4: HC 임베드 — 지원자 관리 비포·애프터 ========== -->
 <section class="view" id="embed">
   <div class="real-shot" style="margin-bottom: 0; padding-bottom: 0;">
-    <div style="background: #F9FAFB; border-left: 4px solid #F59E0B; padding: 14px 18px; margin: 0 8px 16px; border-radius: 6px;">
-      <div style="font-size: 12px; color: #92400E; font-weight: 700; letter-spacing: 0.05em; margin-bottom: 4px;">필요 작업 (Claude 제안)</div>
-      <div style="font-size: 13px; color: #1F2937; line-height: 1.7;">
-        <strong>FE</strong>: 잡코리아 기업서비스 페이지(.NET) 안에 HC 화면 임베드(iframe 또는 reverse proxy). 외곽 GNB는 잡코리아 그대로, 본문만 HC 컨텐츠. <strong>postMessage로 양방향 통신</strong>(라우팅·토스트·카운터 갱신).<br>
-        <strong>BE (하이어링센터)</strong>: 임베드 모드 응답 추가 — HC 자체 헤더·사이드바 hide query, 외부 진입 시 SSO 토큰 전달, 채용 단계 편집·일괄 액션 등 신규 API. <strong>잡코리아 기업서비스 지원자 데이터 ↔ HC 데이터 모델 매핑 정의</strong>(jobPostingId·단계·메모·면접 제안·차단 내역).<br>
-        <strong>BE (레거시)</strong>: 컨테이너 페이지 추가, IIS/LB 측 reverse proxy 룰, 도메인 쿠키 공유 검증. <strong>전형 단계가 잡코리아 공고에서 설정되므로 HC 단계 편집 동기화·일부 비활성화 필요.</strong>
-      </div>
-    </div>
-
     <div class="pair" style="margin-bottom: 16px; padding: 0 8px;">
       <div class="col">
         <h3>레거시 (현재)</h3>
@@ -589,21 +533,18 @@ html, body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'SF P
       </div>
       <div class="col">
         <h3>HC MVP 활용 (변경 후)</h3>
-        <div class="meta">JK GNB 셸 그대로 + 본문에 HC 지원자 관리 + 잡코리아 구조 맞춰 커스텀</div>
+        <div class="meta">JK GNB 셸 그대로 + 본문에 HC 지원자 관리</div>
         <div class="shot-frame"><img src="v10-applicants.png" alt="HC MVP 활용 지원자 관리 mock-up"></div>
         <ul class="annotations">
           <li>외곽: 잡코리아 다크 헤더 + 가로 톱 네비 그대로 (메뉴 뱃지 HC/SKIN 표시)</li>
           <li>본문: HC 지원자 관리 (좌측 지원자 목록·면접 캘린더·차단 내역·연락 설정 + 단계별 탭 접수·서류·1·2차·최종)</li>
           <li>지원자 카드 with 학력·경력·지원일·현재 단계 + 이력서 보기·스크랩</li>
-          <li>일괄 차단·이력서 일괄 다운로드·단계 이동 등 운영 도구 풍부</li>
-          <li>잡코리아 공고와 데이터 모델 매핑·동기화 + Notion P0·S 지원자 관리 보완 작업 동반</li>
+          <li>칸반, 채용 단계 설정/편집, 면접 제안 메시지 등 운영 도구 풍부</li>
+          <li>잡코리아 지원자 데이터 매핑, P0로 정의된 지원자 관리 보완 작업 동반</li>
         </ul>
       </div>
     </div>
 
-    <div style="background: #F9FAFB; padding: 14px 18px; margin: 16px 8px 32px; border-radius: 8px; font-size: 12.5px; color: #4B5563; line-height: 1.7;">
-      <strong>왜 단순 임베드가 아닌 "MVP 활용 + 커스텀"인가:</strong> 잡코리아 기업서비스의 지원자 데이터 모델은 단순 단계 enum + 메모 정도. HC는 <strong>채용 단계 편집(workflow customization), 일괄 액션 transaction, 면접 제안 메시지(채팅 모델), 차단 내역, 연락 설정</strong>까지 새 모델로 확장됨. 또한 <strong>전형 단계 설정 권한이 잡코리아 공고에 있으므로 HC의 단계 편집 기능을 동기화·일부 비활성화</strong>해야 한다. 단순 임베드만으로는 데이터 흐름이 끊기므로, 양 서비스 데이터 모델 매핑·sync 정의가 선행되어야 한다.
-    </div>
   </div>
 </section>
 
@@ -613,107 +554,160 @@ html, body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'SF P
     <h2>메뉴별 처리 전략</h2>
 
     <div class="menu-handling" style="margin-bottom: 28px;">
-      <h3 style="font-size: 16px; margin-bottom: 16px;">메뉴 적용 방식 — 9개 메뉴 풀 매핑 (3단계 모델 + Notion P0/P1 연계)</h3>
       <table>
         <thead>
           <tr>
-            <th style="width: 18%;">잡코리아 메뉴 (HC와 정렬)</th>
-            <th style="width: 28%;">HC 대응</th>
-            <th style="width: 18%;">처리 단계</th>
-            <th>구조 수정, 추가 설계 (풀런치 P0,P1 적용)</th>
+            <th style="width: 12%;">메뉴</th>
+            <th style="width: 30%;">기능</th>
+            <th style="width: 12%;">타입</th>
+            <th>요약</th>
           </tr>
         </thead>
         <tbody>
-          <tr style="background: #FFFBEB;">
-            <td><strong>홈</strong></td>
-            <td>HC 워크스페이스 홈 (Talent Agent, 일정, 공고 현황)</td>
-            <td><span style="display:inline-block;background:#FEF3C7;color:#92400E;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;">2단계 · HC MVP 일부 활용</span></td>
-            <td>HC 채용 진행 화면 유지 + <strong>"진행중 공고와 잘 맞는 인재", "추천 인재" 영역 추가</strong>. <span style="color:#92400E;font-size:11px;font-weight:700;">P0·홈 UX 개선</span></td>
+          <!-- 홈 -->
+          <tr class="row-b menu-start">
+            <td rowspan="3" class="menu-name">홈</td>
+            <td class="fn-main">—</td>
+            <td><span class="type-badge b">Type B</span></td>
+            <td class="summary">HC MVP 자산 활용</td>
           </tr>
-          <tr style="background: #FFFBEB;">
-            <td><strong>공고등록</strong> → <strong>공고 관리</strong></td>
-            <td>HC 공고 관리 (진행중/대기/마감 탭, AI 작성)</td>
-            <td><span style="display:inline-block;background:#FEF3C7;color:#92400E;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;">2단계 · HC MVP 일부 활용</span></td>
-            <td>AI 공고 등록·1공고 N직무·구매 여정 신규 설계. <span style="color:#92400E;font-size:11px;font-weight:700;">P0·AI공고 등록 반영, 1공고 N직무 신규 설계</span></td>
+          <tr class="row-c">
+            <td class="fn-main">비로그인 사용자 여정 <span class="pri p0">P0·L</span><span class="strat">🆕 전략</span></td>
+            <td><span class="type-badge c">Type C</span></td>
+            <td class="summary">비로그인 진입 시 LP·온보딩 흐름 설계</td>
           </tr>
-          <tr style="background: #FFFBEB;">
-            <td><strong>공고·지원자 관리</strong> → <strong>지원자 관리</strong></td>
-            <td>HC 지원자 관리 (단계별 탭, 칸반/리스트, 일괄 액션)</td>
-            <td><span style="display:inline-block;background:#FEF3C7;color:#92400E;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;">2단계 · HC MVP 일부 활용</span></td>
-            <td>전형 단계 설정 권한이 잡코리아 공고에 있으므로 HC 단계 편집 동기화·일부 비활성화 + 데이터 모델 매핑. <span style="color:#92400E;font-size:11px;font-weight:700;">P0·레거시 구조 반영</span></td>
+          <tr class="row-c">
+            <td class="fn-main">개인화 세그먼트 분기 <span class="pri p2">P2</span></td>
+            <td><span class="type-badge c">Type C</span></td>
+            <td class="summary">채용 여정·기업 단계별 홈 노출 분기 신규 설계</td>
           </tr>
-          <tr style="background: #ECFDF5;">
-            <td><strong>인재검색</strong></td>
-            <td>HC 인재풀 (인재 검색 + 포지션 제안 + Talent Agent 포함)</td>
-            <td><span style="display:inline-block;background:#DCFCE7;color:#166534;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;">3단계 · HC MVP 그대로</span></td>
-            <td>HC 인재풀과 동일 메뉴. 레거시 구조와 충돌 거의 없음. HC 자산 그대로 노출.</td>
+
+          <!-- 공고 관리 -->
+          <tr class="row-b menu-start">
+            <td rowspan="5" class="menu-name">공고 관리</td>
+            <td class="fn-main">AI 공고 등록</td>
+            <td><span class="type-badge b">Type B</span></td>
+            <td class="summary">HC MVP 자산 활용</td>
           </tr>
-          <tr style="background: #EFF6FF;">
-            <td>인재관리</td>
-            <td>잡코리아 콘텐츠(스크랩·최근 본·관심) + HC 디자인 시스템</td>
-            <td><span style="display:inline-block;background:#DBEAFE;color:#1E40AF;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;">1단계 · HC 디자인 시스템</span></td>
-            <td>FE만 작업, BE 작업 없거나 최소 수정.</td>
+          <tr class="row-c">
+            <td class="fn-main">1공고 N직무 (+포지션) <span class="pri p0">P0·XL</span><span class="strat">패리티</span></td>
+            <td><span class="type-badge c">Type C</span></td>
+            <td class="summary">정책·데이터 모델·UI 신규 설계 (캠페인 고려)</td>
           </tr>
-          <tr style="background: #EFF6FF;">
-            <td>원픽</td>
-            <td>잡코리아 원픽 (인재 추천 서비스) + HC 디자인 시스템</td>
-            <td><span style="display:inline-block;background:#DBEAFE;color:#1E40AF;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;">1단계 · HC 디자인 시스템</span></td>
-            <td>원픽 사업 의사결정과 별개로 메뉴는 유지.</td>
+          <tr class="row-c">
+            <td class="fn-main">영업자 주문 (구매 상품 → 공고 적용) <span class="pri p1">P1</span></td>
+            <td><span class="type-badge c">Type C</span></td>
+            <td class="summary">비즈플랫폼 연동, 영업자 주문 관리 신규</td>
           </tr>
-          <tr style="background: #EFF6FF;">
-            <td>헤드헌팅 의뢰</td>
-            <td>잡코리아 헤드헌팅 의뢰 + HC 디자인 시스템</td>
-            <td><span style="display:inline-block;background:#DBEAFE;color:#1E40AF;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;">1단계 · HC 디자인 시스템</span></td>
-            <td>서치펌·헤드헌팅 회원 이관 검토와 무관.</td>
+          <tr class="row-c">
+            <td class="fn-main">채용 캠페인 운영 (공고 재게재) <span class="pri p2">P2</span></td>
+            <td><span class="type-badge c">Type C</span></td>
+            <td class="summary">JD 분리 기반 캠페인형 재게재 신규 구축</td>
           </tr>
-          <tr style="background: #EFF6FF;">
-            <td>기업라운지</td>
-            <td>잡코리아 HR/연봉, 기업러닝, 문서서식 + HC 디자인 시스템</td>
-            <td><span style="display:inline-block;background:#DBEAFE;color:#1E40AF;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;">1단계 · HC 디자인 시스템</span></td>
-            <td>외부 콘텐츠 자료 페이지는 새 탭 처리 가능.</td>
+          <tr class="row-c">
+            <td class="fn-main">지원 방식 다양화 (자사 양식·JK 프로필) <span class="pri p1">P1</span></td>
+            <td><span class="type-badge c">Type C</span></td>
+            <td class="summary">지원 채널 옵션 추가</td>
           </tr>
-          <tr style="background: #FFFBEB;">
-            <td><strong>유료 이용내역</strong></td>
-            <td>HC 결제 관리 (비즈머니, 충전·소진·환불)</td>
-            <td><span style="display:inline-block;background:#FEF3C7;color:#92400E;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;">2단계 · HC MVP 일부 활용</span></td>
-            <td>HC 결제 모델에 <strong>계약 비즈머니·충전금</strong> 등 잡코리아 결제 모델 추가 반영. <span style="color:#92400E;font-size:11px;font-weight:700;">P1·계약 비즈머니 반영</span></td>
+
+          <!-- 상품 -->
+          <tr class="row-c menu-start">
+            <td rowspan="2" class="menu-name">상품</td>
+            <td class="fn-main">상품 카탈로그 <span class="pri p0">P0</span></td>
+            <td><span class="type-badge c">Type C</span></td>
+            <td class="summary">상품 목록·맥락 추천 신규 구축</td>
+          </tr>
+          <tr class="row-c">
+            <td class="fn-main">구매 여정(셀프 서브) <span class="pri p1">P1</span></td>
+            <td><span class="type-badge c">Type C</span></td>
+            <td class="summary">상품 → 구매 전환 여정 (재구매 포함) 신규 설계</td>
+          </tr>
+
+          <!-- 지원자 관리 -->
+          <tr class="row-b menu-start">
+            <td rowspan="2" class="menu-name">지원자 관리</td>
+            <td class="fn-main">HC 지원자 관리 (칸반·단계 편집·면접 제안)</td>
+            <td><span class="type-badge b">Type B</span></td>
+            <td class="summary">HC MVP 자산 활용</td>
+          </tr>
+          <tr class="row-c">
+            <td class="fn-main">지원자 일괄 차단/삭제 + 전체 이력서 일괄 다운로드 <span class="pri p0">P0·S</span><span class="strat">패리티</span></td>
+            <td><span class="type-badge c">Type C</span></td>
+            <td class="summary">운영 도구 패리티 보완</td>
+          </tr>
+
+          <!-- 인재검색 -->
+          <tr class="row-b menu-start">
+            <td class="menu-name">인재검색</td>
+            <td class="fn-main">HC 인재풀 (인재 검색·포지션 제안·Talent Agent)</td>
+            <td><span class="type-badge b">Type B</span></td>
+            <td class="summary">HC MVP 자산 활용</td>
+          </tr>
+
+          <!-- 인재관리 -->
+          <tr class="row-a menu-start">
+            <td class="menu-name">인재관리</td>
+            <td class="fn-main">포지션 제안·스크랩·최근 본·관심</td>
+            <td><span class="type-badge a">Type A</span></td>
+            <td class="summary">디자인 시스템만 적용</td>
+          </tr>
+
+          <!-- 원픽 -->
+          <tr class="row-a menu-start">
+            <td class="menu-name">원픽</td>
+            <td class="fn-main">원픽 서비스 안내·이용내역·공고/지원자 관리</td>
+            <td><span class="type-badge a">Type A</span></td>
+            <td class="summary">디자인 시스템만 적용</td>
+          </tr>
+
+          <!-- 헤드헌팅 의뢰 -->
+          <tr class="row-a menu-start">
+            <td class="menu-name">헤드헌팅 의뢰</td>
+            <td class="fn-main">의뢰 신청·진행 현황</td>
+            <td><span class="type-badge a">Type A</span></td>
+            <td class="summary">디자인 시스템만 적용</td>
+          </tr>
+
+          <!-- 기업라운지 -->
+          <tr class="row-a menu-start">
+            <td class="menu-name">기업라운지</td>
+            <td class="fn-main">HR/연봉·기업러닝·문서서식</td>
+            <td><span class="type-badge a">Type A</span></td>
+            <td class="summary">디자인 시스템만 적용</td>
+          </tr>
+
+          <!-- 유료 이용내역 -->
+          <tr class="row-b menu-start">
+            <td rowspan="2" class="menu-name">유료 이용내역</td>
+            <td class="fn-main">HC 결제 관리 (비즈머니·충전·소진·환불)</td>
+            <td><span class="type-badge b">Type B</span></td>
+            <td class="summary">HC MVP 자산 활용</td>
+          </tr>
+          <tr class="row-c">
+            <td class="fn-main">계약 비즈머니·충전금 (잔액·사용현황) <span class="pri p1">P1·M</span></td>
+            <td><span class="type-badge c">Type C</span></td>
+            <td class="summary">영업자 주문/계약 모델 반영</td>
+          </tr>
+
+          <!-- 채용보고서 -->
+          <tr class="row-c menu-start">
+            <td class="menu-name">채용보고서</td>
+            <td class="fn-main">상품별 (CPC/CPT/CPH) 성과 보고서 <span class="pri p1">P1·L</span><span class="strat">MVP보완</span></td>
+            <td><span class="type-badge c">Type C</span></td>
+            <td class="summary">채용 결과 보고서 상품별 분리·신규 구축</td>
+          </tr>
+
+          <!-- 계정·기업 설정 -->
+          <tr class="row-c menu-start">
+            <td class="menu-name">계정·기업 설정</td>
+            <td class="fn-main">간편 멤버 초대 <span class="pri p0">P0·M</span></td>
+            <td><span class="type-badge c">Type C</span></td>
+            <td class="summary">채용 협업을 위한 멤버 초대 기능 구축</td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <div class="flow-diagram">
-      <h3>요청 흐름 (Claude 제안)</h3>
-      <p style="font-size: 12.5px; color: #6B7280; margin: -8px 0 14px;">예시: 사용자가 가로 톱 네비의 <strong>"지원자 관리"</strong> 클릭 시 동작 (2단계 · HC MVP 일부 활용)</p>
-      <div class="flow-row">
-        <div class="num">1</div>
-        <div>사용자가 잡코리아 기업서비스(<code>www.jobkorea.co.kr/Corp/Main</code>) 접속. 외곽은 잡코리아 그대로(다크 헤더 + 가로 톱 네비), 메뉴별 처리 단계에 따라 본문 렌더링</div>
-      </div>
-      <div class="flow-row">
-        <div class="num">2</div>
-        <div>가로 톱 네비의 "지원자 관리" 클릭 → 잡코리아 URL 그대로 <code>/Corp/Applicant/List</code>로 이동 (deep link·외부 인입 트래픽 보존)</div>
-      </div>
-      <div class="flow-row">
-        <div class="num">3</div>
-        <div>잡코리아 .NET 서버는 컨테이너 페이지(외곽 GNB)만 서빙. 본문 영역은 <strong>HC MVP 지원자 관리 코드를 활용</strong>해 노출 — <code>hiringcenter.jobkorea.co.kr/embed/applicant/list?jobPostingId={...}&ws={매핑된 워크스페이스}</code></div>
-      </div>
-      <div class="flow-row">
-        <div class="num">4</div>
-        <div>HC MVP 화면을 그대로 쓰지 않고 <strong>레거시 구조에 맞춰 일부 기능 동기화·비활성화</strong> — 전형 단계 설정 권한이 잡코리아 공고에 있으므로 HC 단계 편집 UI는 read-only 또는 hidden 처리</div>
-      </div>
-      <div class="flow-row">
-        <div class="num">5</div>
-        <div>SSO는 jobkorea.co.kr 통합 쿠키로 양쪽 도메인에서 자동 인식. 지원자 카드 인터랙션 시 HC API 호출 + <code>postMessage</code>로 외곽 GNB 카운터·토스트·라우팅 갱신</div>
-      </div>
-      <div class="flow-row">
-        <div class="num">6</div>
-        <div><strong>양쪽 데이터 모델 매핑·동기화</strong>(jobPostingId·단계·메모·면접 제안·차단 내역) — HC와 잡코리아 양방향 sync 정책 사전 정의 필요</div>
-      </div>
-      <div class="flow-row">
-        <div class="num">7</div>
-        <div>풀런치 P0·P1 추가 설계가 도달하면(예: 1공고 N직무, 캠페인화) 본문에 점진 반영 — 도달 전엔 현 시점 HC MVP 기능 범위로 운영</div>
-      </div>
-    </div>
   </div>
 </section>
 
